@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sản Phẩm — UNIQLO Vietnam</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/products.css">
+</head>
+<body>
+<div class="page-loader"><div class="loader-ring"></div></div>
+<div id="nav-root"></div>
+
+<div class="container">
+  <nav class="breadcrumb">
+    <a href="index.html">Trang Chủ</a>
+    <span>›</span>
+    <span id="bc-current">Sản Phẩm</span>
+  </nav>
+</div>
+
+<div class="container products-layout">
+  <!-- Sidebar Filter -->
+  <aside class="filter-sidebar" id="filter-sidebar">
+    <div class="filter-header">
+      <h3>Lọc Sản Phẩm</h3>
+      <button class="btn btn-sm btn-outline" id="clear-filters">Xóa bộ lọc</button>
+    </div>
+
+    <div class="filter-group">
+      <div class="filter-group__title" data-toggle>Danh Mục <span>▾</span></div>
+      <div class="filter-group__body">
+        <label class="filter-check"><input type="radio" name="cat" value=""> Tất Cả</label>
+        <label class="filter-check"><input type="radio" name="cat" value="men"> Nam</label>
+        <label class="filter-check"><input type="radio" name="cat" value="women"> Nữ</label>
+        <label class="filter-check"><input type="radio" name="cat" value="kids"> Trẻ Em</label>
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <div class="filter-group__title" data-toggle>Giá <span>▾</span></div>
+      <div class="filter-group__body">
+        <label class="filter-check"><input type="radio" name="price" value=""> Tất Cả</label>
+        <label class="filter-check"><input type="radio" name="price" value="0-300000"> Dưới 300.000đ</label>
+        <label class="filter-check"><input type="radio" name="price" value="300000-700000"> 300.000 — 700.000đ</label>
+        <label class="filter-check"><input type="radio" name="price" value="700000-9999999"> Trên 700.000đ</label>
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <div class="filter-group__title" data-toggle>Màu Sắc <span>▾</span></div>
+      <div class="filter-group__body">
+        <div class="color-filter-grid" id="color-filter"></div>
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <div class="filter-group__title" data-toggle>Size <span>▾</span></div>
+      <div class="filter-group__body">
+        <div class="size-filter-grid" id="size-filter"></div>
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <div class="filter-group__title" data-toggle>Khuyến Mãi <span>▾</span></div>
+      <div class="filter-group__body">
+        <label class="filter-check"><input type="checkbox" name="sale" value="sale"> Đang Sale</label>
+        <label class="filter-check"><input type="checkbox" name="new" value="new"> Hàng Mới</label>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="products-main">
+    <div class="products-toolbar">
+      <div class="products-count" id="products-count">0 sản phẩm</div>
+      <div class="toolbar-right">
+        <button class="btn btn-sm btn-outline" id="filter-toggle-mobile">⚙ Lọc</button>
+        <select class="form-select sort-select" id="sort-select" style="width:auto;padding:8px 12px">
+          <option value="default">Mặc Định</option>
+          <option value="price-asc">Giá Tăng Dần</option>
+          <option value="price-desc">Giá Giảm Dần</option>
+          <option value="rating">Đánh Giá Cao</option>
+          <option value="reviews">Nhiều Review</option>
+          <option value="name">Tên A-Z</option>
+        </select>
+        <div class="view-toggle">
+          <button class="view-btn active" data-view="grid">⊞</button>
+          <button class="view-btn" data-view="list">☰</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="active-filters" id="active-filters"></div>
+
+    <div class="product-grid" id="product-grid">
+      <!-- Rendered by JS -->
+    </div>
+
+    <div class="pagination" id="pagination"></div>
+  </main>
+</div>
+
+<div id="footer-root"></div>
+<script src="data/products.js"></script>
+<script src="js/main.js"></script>
+<script src="js/home.js"></script>
+<script src="js/products.js"></script>
+</body>
+</html>

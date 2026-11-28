@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đặt Hàng Thành Công — UNIQLO Vietnam</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="page-loader"><div class="loader-ring"></div></div>
+<div id="nav-root"></div>
+
+<div class="container" style="max-width:640px;padding:60px 24px;text-align:center">
+  <div id="confirm-root"><!-- Rendered by JS --></div>
+</div>
+
+<div id="footer-root"></div>
+<script src="data/products.js"></script>
+<script src="js/main.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  document.getElementById("nav-root").innerHTML = renderNav();
+  document.getElementById("footer-root").innerHTML = renderFooter();
+  Cart.updateBadge();
+
+  const id = new URLSearchParams(location.search).get("id");
+  const root = document.getElementById("confirm-root");
+  let order = null;
+  try {
+    if (id) order = await Orders.getById(id);
+  } catch {
+    order = null;
+  }
+
+  if (!order) {
+    root.innerHTML = `<h2>Không tìm thấy đơn hàng</h2><a href="index.html" class="btn btn-primary" style="margin-top:20px">Về Trang Chủ</a>`;
+    return;
+  }
+
+  root.innerHTML = `
+    <div style="font-size:72px;margin-bottom:20px">🎉</div>
+    <h1 style="font-size:28px;font-weight:800;margin-bottom:8px">Đặt Hàng Thành Công!</h1>
+    <p style="color:var(--gray-600);font-size:15px;margin-bottom:32px">
+      Cảm ơn bạn đã mua hàng. Chúng tôi sẽ liên hệ xác nhận trong vòng 30 phút.
+    </p>
+
+    <div style="background:var(--gray-100);padding:24px;text-align:left;margin-bottom:24px">
+      <div style="font-size:12px;color:var(--gray-600);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px">Mã Đơn Hàng</div>
+      <div style="font-size:22px;font-weight:800;color:var(--red);font-family:monospace">${order.id}</div>
+    </div>
+
+    <div style="background:var(--gray-100);padding:24px;text-align:left;margin-bottom:24px">
+      <h3 style="font-size:14px;font-weight:700;margin-bottom:16px;text-transform:uppercase;letter-spacing:.5px">Chi Tiết Đơn Hàng</h3>
+      ${order.items.map(item => `
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+          <img src="${item.image}" alt="${item.name}" style="width:56px;height:70px;object-fit:cover">
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:600">${item.name}</div>
+            <div style="font-size:12px;color:var(--gray-600)">Size: ${item.size} × ${item.qty}</div>
+          </div>
+          <div style="font-weight:700">${fmt(item.price * item.qty)}</div>
+        </div>
+      `).join("")}
+    </div>
+
+    <div style="background:var(--gray-100);padding:24px;text-align:left;margin-bottom:24px">
+      <h3 style="font-size:14px;font-weight:700;margin-bottom:12px;text-transform:uppercase;letter-spacing:.5px">Thông Tin Giao Hàng</h3>
+      <p style="font-size:13px;line-height:1.8">
+        <strong>${order.shippingInfo.name}</strong><br>
+        ${order.shippingInfo.phone}<br>
+        ${order.shippingInfo.address}, ${order.shippingInfo.district}, ${order.shippingInfo.city}
+        ${order.shippingInfo.note ? `<br><em>${order.shippingInfo.note}</em>` : ""}
+      </p>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;padding:16px;background:var(--black);color:#fff;margin-bottom:32px">
+      <span style="font-weight:600">TỔNG CỘNG</span>
+      <span style="font-size:20px;font-weight:800;color:#ff6b6b">${fmt(order.total)}</span>
+    </div>
+
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <a href="account.html" class="btn btn-outline">Xem Đơn Hàng</a>
+      <a href="products.html" class="btn btn-primary">Tiếp Tục Mua Sắm</a>
+      <a href="index.html" class="btn btn-outline">Về Trang Chủ</a>
+    </div>
+  `;
+});
+</script>
+</body>
+</html>

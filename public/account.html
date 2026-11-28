@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tài Khoản — UNIQLO Vietnam</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/account.css">
+</head>
+<body>
+<div class="page-loader"><div class="loader-ring"></div></div>
+<div id="nav-root"></div>
+
+<div class="container account-layout">
+  <!-- Sidebar -->
+  <aside class="account-sidebar">
+    <div class="account-avatar" id="avatar-block"></div>
+    <nav class="account-nav">
+      <a href="#" class="account-nav-item active" data-tab="orders">📦 Đơn Hàng Của Tôi</a>
+      <a href="#" class="account-nav-item" data-tab="wishlist">❤️ Yêu Thích</a>
+      <a href="#" class="account-nav-item" data-tab="profile">👤 Thông Tin Cá Nhân</a>
+      <a href="#" class="account-nav-item" data-tab="address">📍 Địa Chỉ</a>
+      <a href="#" class="account-nav-item logout">🚪 Đăng Xuất</a>
+    </nav>
+  </aside>
+
+  <!-- Content -->
+  <main class="account-content">
+    <div id="tab-orders" class="account-tab active">
+      <h2 class="account-section-title">Đơn Hàng Của Tôi</h2>
+      <div id="orders-list"></div>
+    </div>
+    <div id="tab-wishlist" class="account-tab">
+      <h2 class="account-section-title">Sản Phẩm Yêu Thích</h2>
+      <div class="product-grid" id="wishlist-grid"></div>
+    </div>
+    <div id="tab-profile" class="account-tab">
+      <h2 class="account-section-title">Thông Tin Cá Nhân</h2>
+      <div id="profile-form-wrap"></div>
+    </div>
+    <div id="tab-address" class="account-tab">
+      <h2 class="account-section-title">Địa Chỉ Của Tôi</h2>
+      <div id="address-wrap">
+        <p style="color:var(--gray-600);font-size:14px">Chưa có địa chỉ nào được lưu.</p>
+        <button class="btn btn-outline btn-sm" style="margin-top:16px" onclick="Toast.show('Tính năng đang phát triển')">+ Thêm Địa Chỉ Mới</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="footer-root"></div>
+<script src="data/products.js"></script>
+<script src="js/main.js"></script>
+<script src="js/home.js"></script>
+<script src="js/account.js"></script>
+</body>
+</html>

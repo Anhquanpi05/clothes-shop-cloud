@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thanh Toán — UNIQLO Vietnam</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/checkout.css">
+</head>
+<body>
+<div class="page-loader"><div class="loader-ring"></div></div>
+<div id="nav-root"></div>
+
+<div class="container">
+  <!-- Steps -->
+  <div class="checkout-steps">
+    <div class="checkout-step active" data-step="1"><span class="step-num">1</span><span class="step-label">Giỏ Hàng</span></div>
+    <div class="step-line"></div>
+    <div class="checkout-step active" data-step="2"><span class="step-num">2</span><span class="step-label">Thông Tin</span></div>
+    <div class="step-line"></div>
+    <div class="checkout-step" data-step="3" id="step3"><span class="step-num">3</span><span class="step-label">Thanh Toán</span></div>
+    <div class="step-line"></div>
+    <div class="checkout-step" data-step="4" id="step4"><span class="step-num">4</span><span class="step-label">Xác Nhận</span></div>
+  </div>
+
+  <div class="checkout-layout">
+    <!-- Left: form -->
+    <div class="checkout-form-col">
+
+      <!-- Section 1: Contact -->
+      <div class="checkout-section">
+        <div class="checkout-section__header">
+          <h3>Thông Tin Liên Hệ</h3>
+          <a href="login.html" style="font-size:12px;color:var(--red)">Đăng nhập</a>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email *</label>
+          <input type="email" class="form-input" id="email" placeholder="email@example.com" required>
+        </div>
+        <label class="filter-check" style="font-size:13px">
+          <input type="checkbox" id="newsletter-opt" checked> Nhận thông báo khuyến mãi qua email
+        </label>
+      </div>
+
+      <!-- Section 2: Shipping -->
+      <div class="checkout-section">
+        <h3 class="checkout-section__title">Địa Chỉ Giao Hàng</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Họ *</label>
+            <input type="text" class="form-input" id="lastName" placeholder="Nguyễn" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tên *</label>
+            <input type="text" class="form-input" id="firstName" placeholder="Văn A" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Số Điện Thoại *</label>
+          <input type="tel" class="form-input" id="phone" placeholder="0901234567" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Địa Chỉ *</label>
+          <input type="text" class="form-input" id="address" placeholder="Số nhà, tên đường..." required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Tỉnh/Thành Phố *</label>
+            <select class="form-select" id="city" required>
+              <option value="">Chọn tỉnh/thành...</option>
+              <option>Hà Nội</option>
+              <option>TP. Hồ Chí Minh</option>
+              <option>Đà Nẵng</option>
+              <option>Cần Thơ</option>
+              <option>Hải Phòng</option>
+              <option>Bình Dương</option>
+              <option>Đồng Nai</option>
+              <option>Khác</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Quận/Huyện *</label>
+            <input type="text" class="form-input" id="district" placeholder="Quận/Huyện" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ghi Chú (tùy chọn)</label>
+          <textarea class="form-textarea" id="note" rows="2" placeholder="Ghi chú thêm cho đơn hàng..."></textarea>
+        </div>
+      </div>
+
+      <!-- Section 3: Shipping method -->
+      <div class="checkout-section">
+        <h3 class="checkout-section__title">Phương Thức Vận Chuyển</h3>
+        <div class="shipping-options">
+          <label class="shipping-option">
+            <input type="radio" name="shipping" value="standard" checked>
+            <div class="shipping-option__info">
+              <strong>Giao Hàng Tiêu Chuẩn</strong>
+              <span>3-5 ngày làm việc</span>
+            </div>
+            <span class="shipping-option__price" id="ship-price-standard">30.000đ</span>
+          </label>
+          <label class="shipping-option">
+            <input type="radio" name="shipping" value="express">
+            <div class="shipping-option__info">
+              <strong>⚡ Giao Hàng Nhanh</strong>
+              <span>1-2 ngày làm việc</span>
+            </div>
+            <span class="shipping-option__price">60.000đ</span>
+          </label>
+          <label class="shipping-option">
+            <input type="radio" name="shipping" value="same-day">
+            <div class="shipping-option__info">
+              <strong>🚀 Giao Trong Ngày</strong>
+              <span>Chỉ áp dụng nội thành HN & HCM</span>
+            </div>
+            <span class="shipping-option__price">80.000đ</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Section 4: Payment -->
+      <div class="checkout-section">
+        <h3 class="checkout-section__title">Phương Thức Thanh Toán</h3>
+        <div class="payment-options">
+          <label class="payment-option">
+            <input type="radio" name="payment" value="cod" checked>
+            <span class="payment-icon">💰</span>
+            <span>Thanh Toán Khi Nhận Hàng (COD)</span>
+          </label>
+          <label class="payment-option">
+            <input type="radio" name="payment" value="card">
+            <span class="payment-icon">💳</span>
+            <span>Thẻ Tín Dụng / Thẻ Ghi Nợ</span>
+          </label>
+          <label class="payment-option">
+            <input type="radio" name="payment" value="momo">
+            <span class="payment-icon">📱</span>
+            <span>MoMo</span>
+          </label>
+          <label class="payment-option">
+            <input type="radio" name="payment" value="zalopay">
+            <span class="payment-icon">🔵</span>
+            <span>ZaloPay</span>
+          </label>
+          <label class="payment-option">
+            <input type="radio" name="payment" value="banking">
+            <span class="payment-icon">🏧</span>
+            <span>Chuyển Khoản Ngân Hàng</span>
+          </label>
+        </div>
+
+        <!-- Card form (shown when card selected) -->
+        <div id="card-form" style="display:none;margin-top:20px;padding:20px;background:var(--gray-100)">
+          <div class="form-group">
+            <label class="form-label">Số Thẻ</label>
+            <input type="text" class="form-input" placeholder="1234 5678 9012 3456" maxlength="19"
+              oninput="this.value=this.value.replace(/\D/g,'').replace(/(.{4})/g,'$1 ').trim()">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Ngày Hết Hạn</label>
+              <input type="text" class="form-input" placeholder="MM/YY" maxlength="5">
+            </div>
+            <div class="form-group">
+              <label class="form-label">CVV</label>
+              <input type="text" class="form-input" placeholder="123" maxlength="4">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tên Chủ Thẻ</label>
+            <input type="text" class="form-input" placeholder="NGUYEN VAN A">
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-red btn-full btn-lg" id="place-order-btn" onclick="placeOrder()">
+        🔒 Đặt Hàng Ngay
+      </button>
+      <p style="text-align:center;font-size:12px;color:var(--gray-600);margin-top:12px">
+        Bằng cách đặt hàng, bạn đồng ý với <a href="#" style="text-decoration:underline">Điều Khoản Dịch Vụ</a> của chúng tôi
+      </p>
+    </div>
+
+    <!-- Right: Order Summary -->
+    <div class="checkout-summary">
+      <h3>Đơn Hàng Của Bạn</h3>
+      <div id="checkout-items"></div>
+      <div class="summary-divider"></div>
+      <div class="summary-row"><span>Tạm Tính</span><span id="co-subtotal">0đ</span></div>
+      <div class="summary-row"><span>Phí Vận Chuyển</span><span id="co-ship">30.000đ</span></div>
+      <div class="summary-row" style="color:#22c55e;font-weight:600" id="co-save-row" hidden>
+        <span>Tiết Kiệm</span><span id="co-save"></span>
+      </div>
+      <div class="summary-divider"></div>
+      <div class="summary-row" style="font-size:16px;font-weight:700;margin-bottom:0">
+        <span>Tổng Cộng</span>
+        <span id="co-total" style="color:var(--red);font-size:20px">0đ</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="footer-root"></div>
+<script src="data/products.js"></script>
+<script src="js/main.js"></script>
+<script src="js/checkout.js"></script>
+</body>
+</html>

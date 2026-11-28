@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng Ký — UNIQLO Vietnam</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body>
+<div class="page-loader"><div class="loader-ring"></div></div>
+<div id="nav-root"></div>
+
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo"><a href="index.html"><span style="color:var(--red);font-weight:900;font-size:28px">U</span> UNIQLO</a></div>
+    <h1 class="auth-title">Tạo Tài Khoản</h1>
+    <p class="auth-sub">Đăng ký để nhận ưu đãi độc quyền và theo dõi đơn hàng.</p>
+
+    <form id="register-form" novalidate>
+      <div class="form-group">
+        <label class="form-label">Họ Và Tên *</label>
+        <input type="text" class="form-input" id="reg-name" placeholder="Nguyễn Văn A" required>
+        <div class="form-error" id="name-err"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email *</label>
+        <input type="email" class="form-input" id="reg-email" placeholder="email@example.com" required>
+        <div class="form-error" id="email-err"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mật Khẩu *</label>
+        <div style="position:relative">
+          <input type="password" class="form-input" id="reg-password" placeholder="Ít nhất 6 ký tự" required>
+          <button type="button" class="pw-toggle" onclick="togglePw('reg-password', this)">👁</button>
+        </div>
+        <div class="form-error" id="pw-err"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Xác Nhận Mật Khẩu *</label>
+        <div style="position:relative">
+          <input type="password" class="form-input" id="reg-confirm" placeholder="Nhập lại mật khẩu" required>
+          <button type="button" class="pw-toggle" onclick="togglePw('reg-confirm', this)">👁</button>
+        </div>
+        <div class="form-error" id="confirm-err"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Ngày Sinh (tùy chọn)</label>
+        <input type="date" class="form-input" id="reg-dob">
+      </div>
+
+      <label class="filter-check" style="font-size:13px;margin-bottom:16px">
+        <input type="checkbox" id="terms" required>
+        Tôi đồng ý với <a href="#" style="color:var(--red)">Điều Khoản Dịch Vụ</a> và <a href="#" style="color:var(--red)">Chính Sách Bảo Mật</a>
+      </label>
+      <label class="filter-check" style="font-size:13px;margin-bottom:20px">
+        <input type="checkbox" id="reg-newsletter" checked>
+        Nhận thông tin khuyến mãi qua email
+      </label>
+
+      <div class="form-error" id="reg-err" style="margin-bottom:12px"></div>
+      <button type="submit" class="btn btn-red btn-full btn-lg">Tạo Tài Khoản</button>
+    </form>
+
+    <p class="auth-switch">
+      Đã có tài khoản? <a href="login.html">Đăng Nhập</a>
+    </p>
+  </div>
+</div>
+
+<div id="footer-root"></div>
+<script src="data/products.js"></script>
+<script src="js/main.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("nav-root").innerHTML = renderNav();
+  document.getElementById("footer-root").innerHTML = renderFooter();
+  if (Auth.isLoggedIn()) window.location.href = "account.html";
+
+  document.getElementById("register-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const name    = document.getElementById("reg-name").value.trim();
+    const email   = document.getElementById("reg-email").value.trim();
+    const password = document.getElementById("reg-password").value;
+    const confirm = document.getElementById("reg-confirm").value;
+    const terms   = document.getElementById("terms").checked;
+
+    // Clear errors
+    ["name-err","email-err","pw-err","confirm-err","reg-err"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = ""; });
+
+    let valid = true;
+    if (!name)    { document.getElementById("name-err").textContent  = "Vui lòng nhập họ tên"; valid = false; }
+    if (!email)   { document.getElementById("email-err").textContent = "Vui lòng nhập email"; valid = false; }
+    if (password.length < 6) { document.getElementById("pw-err").textContent = "Mật khẩu ít nhất 6 ký tự"; valid = false; }
+    if (password !== confirm) { document.getElementById("confirm-err").textContent = "Mật khẩu không khớp"; valid = false; }
+    if (!terms)   { document.getElementById("reg-err").textContent = "Vui lòng đồng ý với điều khoản dịch vụ"; valid = false; }
+    if (!valid) return;
+
+    const result = await Auth.register(name, email, password);
+    if (result.ok) {
+      Toast.show("Đăng ký thành công! Chào mừng " + name, "success");
+      setTimeout(() => window.location.href = "account.html", 600);
+    } else {
+      document.getElementById("reg-err").textContent = result.error;
+    }
+  });
+});
+function togglePw(id, btn) {
+  const el = document.getElementById(id);
+  el.type = el.type === "password" ? "text" : "password";
+  btn.textContent = el.type === "password" ? "👁" : "🙈";
+}
+</script>
+</body>
+</html>

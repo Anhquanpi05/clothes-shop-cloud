@@ -1,0 +1,475 @@
+require('dotenv').config();
+const path = require('path');
+const express = require('express');
+const cors = require('cors');
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+
+const { query, initDb, usePostgres } = require('./db');
+const {
+  JWT_SECRET,
+  authenticateToken,
+  optionalAuth,
+  requireAdmin,
+  requireSuperAdmin,
+} = require('./middleware/auth');
+
+const app = express();
+const PORT = Number(process.env.PORT || 3000);
+
+app.use(cors());
+app.use(express.json());
+
+function mapProductRow(row) {
+  return {
+    id: row.id,
+    name: row.name,
+    category: row.category,
+    subcategory: row.subcategory,
+    price: Number(row.price),
+    originalPrice: row.original_price ? Number(row.original_price) : null,
+    colors: JSON.parse(row.colors || '[]'),
+    sizes: JSON.parse(row.sizes || '[]'),
+    image: row.image,
+    image2: row.image2 || row.image,
+    badge: row.badge || null,
+    rating: Number(row.rating || 4.5),
+    reviews: Number(row.reviews || 0),
+    description: row.description || '',
+    featured: Boolean(row.featured),
+    stock: Number(row.stock ?? 50),
+  };
+}
+
+// Healthcheck for Render Public Cloud
+app.get('/api/health', async (_req, res) => {
+  try {
+    await query('SELECT 1 AS ok');
+    res.json({
+      status: 'ok',
+      database: usePostgres ? 'postgresql' : 'sqlite',
+      timestamp: new Date().toISOString(),
+    });
+  } catch (err) {
+    res.status(500).json({ status: 'error', message: err.message });
+  }
+});
+
+// Dynamic /data/products.js backed by PostgreSQL/SQLite so all existing HTML pages stay 100% compatible
+app.get('/data/products.js', async (_req, res) => {
+  try {
+    const result = await query('SELECT * FROM products ORDER BY id ASC');
+    const products = result.rows.map(mapProductRow);
+    const categories = [
+      { id: 'men', label: 'Nam', subcategories: ['t-shirts', 'shirts', 'polo', 'pants', 'jackets', 'heattech'] },
+      { id: 'women', label: 'Nữ', subcategories: ['t-shirts', 'pants', 'skirts', 'jackets', 'heattech'] },
+      { id: 'kids', label: 'Trẻ Em', subcategories: ['t-shirts', 'jackets'] },
+      { id: 'sale', label: 'Sale', subcategories: [] },
+    ];
+    const collections = [
+      { id: 'heattech', name: 'GIỮ NHIỆT', desc: 'Giữ ấm vượt trội, siêu mỏng nhẹ', image: 'https://images.unsplash.com/photo-1483985988635-767283938640?auto=format&fit=crop&w=800&q=80', href: 'products.html?category=heattech' },
+      { id: 'airism', name: 'THOÁNG KHÍ', desc: 'Thoáng mát, chống ẩm cả ngày', image: 'https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=800&q=80', href: 'products.html?category=airism' },
+      { id: 'ultra', name: 'SIÊU NHẸ', desc: 'Siêu nhẹ, ấm áp, gấp gọn tiện lợi', image: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=800&q=80', href: 'products.html?category=down' },
+    ];
+    res.set('Cache-Control', 'no-store');
+    res.type('application/javascript').send(
+      `const PRODUCTS = ${JSON.stringify(products)};\nconst CATEGORIES = ${JSON.stringify(categories)};\nconst COLLECTIONS = ${JSON.stringify(collections)};\n`
+    );
+  } catch (err) {
+    res.status(500).type('application/javascript').send(`console.error(${JSON.stringify(err.message)});`);
+  }
+});
+
+// ==================== AUTH SERVICE ====================
+app.post('/api/auth/register', async (req, res) => {
+  try {
+    const { name, email, password } = req.body;
+    if (!name || !email || !password) {
+      return res.status(400).json({ error: 'Vui lòng nhập đầy đủ họ tên, email và mật khẩu.' });
+    }
+    const normalized = email.trim().toLowerCase();
+    const existing = await query('SELECT id FROM users WHERE email = $1', [normalized]);
+    if (existing.rows.length > 0) {
+      return res.status(409).json({ error: 'Email đã được sử dụng.' });
+    }
+    const passwordHash = await bcrypt.hash(password, 10);
+    const result = await query(
+      `INSERT INTO users (name, email, password_hash, role)
+       VALUES ($1, $2, $3, 'customer')
+       RETURNING id, name, email, phone, gender, role, created_at`,
+      [name.trim(), normalized, passwordHash]
+    );
+    const user = result.rows[0];
+    const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, JWT_SECRET, { expiresIn: '7d' });
+    res.status(201).json({ user, token });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/auth/login', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    if (!email || !password) {
+      return res.status(400).json({ error: 'Vui lòng nhập email và mật khẩu.' });
+    }
+    const result = await query('SELECT * FROM users WHERE email = $1', [email.trim().toLowerCase()]);
+    const user = result.rows[0];
+    if (!user || !(await bcrypt.compare(password, user.password_hash))) {
+      return res.status(401).json({ error: 'Email hoặc mật khẩu không đúng.' });
+    }
+    const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, JWT_SECRET, { expiresIn: '7d' });
+    res.json({
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        gender: user.gender,
+        role: user.role,
+        createdAt: user.created_at,
+      },
+      token,
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/auth/me', authenticateToken, async (req, res) => {
+  const result = await query(
+    'SELECT id, name, email, phone, gender, role, created_at FROM users WHERE id = $1',
+    [req.user.id]
+  );
+  if (!result.rows[0]) return res.status(404).json({ error: 'Không tìm thấy tài khoản.' });
+  res.json({ user: result.rows[0] });
+});
+
+app.put('/api/auth/profile', authenticateToken, async (req, res) => {
+  const { name, phone = '', gender = '' } = req.body;
+  const result = await query(
+    `UPDATE users SET name = $1, phone = $2, gender = $3
+     WHERE id = $4
+     RETURNING id, name, email, phone, gender, role`,
+    [name, phone, gender, req.user.id]
+  );
+  res.json({ user: result.rows[0] });
+});
+
+// ==================== CATALOG SERVICE ====================
+app.get('/api/products', async (_req, res) => {
+  const result = await query('SELECT * FROM products ORDER BY id ASC');
+  res.json(result.rows.map(mapProductRow));
+});
+
+app.post('/api/products', authenticateToken, requireAdmin, async (req, res) => {
+  try {
+    const {
+      name,
+      category = 'men',
+      subcategory = 't-shirts',
+      price,
+      originalPrice = null,
+      colors = ['#000000', '#ffffff'],
+      sizes = ['S', 'M', 'L', 'XL'],
+      image,
+      image2 = '',
+      badge = null,
+      description = '',
+      featured = false,
+      stock = 50,
+    } = req.body;
+    if (!name || !price || !image) {
+      return res.status(400).json({ error: 'Tên, giá và ảnh sản phẩm là bắt buộc.' });
+    }
+    const result = await query(
+      `INSERT INTO products (name, category, subcategory, price, original_price, colors, sizes, image, image2, badge, description, featured, stock)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+       RETURNING *`,
+      [
+        name.trim(),
+        category,
+        subcategory,
+        Number(price),
+        originalPrice ? Number(originalPrice) : null,
+        JSON.stringify(Array.isArray(colors) ? colors : String(colors).split(',').map((s) => s.trim()).filter(Boolean)),
+        JSON.stringify(Array.isArray(sizes) ? sizes : String(sizes).split(',').map((s) => s.trim()).filter(Boolean)),
+        image.trim(),
+        image2 || image.trim(),
+        badge || null,
+        description,
+        featured ? 1 : 0,
+        Number(stock),
+      ]
+    );
+    res.status(201).json(mapProductRow(result.rows[0]));
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.put('/api/products/:id', authenticateToken, requireAdmin, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const {
+      name,
+      category,
+      subcategory,
+      price,
+      originalPrice = null,
+      colors,
+      sizes,
+      image,
+      image2 = '',
+      badge = null,
+      description = '',
+      featured = false,
+      stock = 50,
+    } = req.body;
+    const result = await query(
+      `UPDATE products
+       SET name=$1, category=$2, subcategory=$3, price=$4, original_price=$5,
+           colors=$6, sizes=$7, image=$8, image2=$9, badge=$10, description=$11, featured=$12, stock=$13
+       WHERE id=$14
+       RETURNING *`,
+      [
+        name,
+        category,
+        subcategory,
+        Number(price),
+        originalPrice ? Number(originalPrice) : null,
+        JSON.stringify(Array.isArray(colors) ? colors : String(colors).split(',').map((s) => s.trim()).filter(Boolean)),
+        JSON.stringify(Array.isArray(sizes) ? sizes : String(sizes).split(',').map((s) => s.trim()).filter(Boolean)),
+        image,
+        image2 || image,
+        badge || null,
+        description,
+        featured ? 1 : 0,
+        Number(stock),
+        id,
+      ]
+    );
+    if (!result.rows[0]) return res.status(404).json({ error: 'Không tìm thấy sản phẩm.' });
+    res.json(mapProductRow(result.rows[0]));
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.delete('/api/products/:id', authenticateToken, requireAdmin, async (req, res) => {
+  await query('DELETE FROM products WHERE id = $1', [Number(req.params.id)]);
+  res.json({ success: true });
+});
+
+// ==================== ORDER SERVICE ====================
+async function hydrateOrder(o) {
+  const itemsRes = await query('SELECT * FROM order_items WHERE order_id = $1', [o.id]);
+  return {
+    id: o.id,
+    userId: o.user_id,
+    email: o.customer_email,
+    subtotal: Number(o.subtotal),
+    shipping: Number(o.shipping_fee),
+    total: Number(o.total),
+    status: o.status,
+    payment: o.payment_method,
+    shippingMethod: o.shipping_method,
+    createdAt: o.created_at,
+    shippingInfo: {
+      name: o.customer_name,
+      phone: o.customer_phone,
+      address: o.address,
+      district: o.district,
+      city: o.city,
+      note: o.note,
+    },
+    items: itemsRes.rows.map((it) => ({
+      productId: it.product_id,
+      name: it.name,
+      image: it.image,
+      color: it.color,
+      size: it.size,
+      qty: Number(it.qty),
+      price: Number(it.price),
+    })),
+  };
+}
+
+app.post('/api/orders', optionalAuth, async (req, res) => {
+  try {
+    const {
+      email = '',
+      items = [],
+      shipping = 0,
+      shippingInfo = {},
+      payment = 'cod',
+      shippingMethod = 'standard',
+    } = req.body;
+
+    if (!items.length || !shippingInfo.name || !shippingInfo.phone || !shippingInfo.address) {
+      return res.status(400).json({ error: 'Thiếu thông tin giao hàng hoặc sản phẩm.' });
+    }
+
+    let subtotal = 0;
+    const verifiedItems = [];
+
+    for (const item of items) {
+      const pRes = await query('SELECT id, name, price, image, stock FROM products WHERE id = $1', [Number(item.productId)]);
+      const prod = pRes.rows[0];
+      if (!prod) {
+        return res.status(400).json({ error: `Sản phẩm ID ${item.productId} không tồn tại.` });
+      }
+      const qty = Math.max(1, Number(item.qty || 1));
+      if (prod.stock < qty) {
+        return res.status(400).json({ error: `Sản phẩm "${prod.name}" chỉ còn ${prod.stock} sản phẩm.` });
+      }
+      subtotal += Number(prod.price) * qty;
+      verifiedItems.push({
+        productId: prod.id,
+        name: prod.name,
+        image: prod.image,
+        color: item.color || '#000000',
+        size: item.size || 'M',
+        qty,
+        price: Number(prod.price),
+      });
+    }
+
+    const total = subtotal + Number(shipping || 0);
+    const orderId = 'UQ' + Date.now();
+
+    await query(
+      `INSERT INTO orders (id, user_id, customer_email, customer_name, customer_phone, address, district, city, note, payment_method, shipping_method, subtotal, shipping_fee, total, status)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, 'confirmed')`,
+      [
+        orderId,
+        req.user ? req.user.id : null,
+        email || req.user?.email || '',
+        shippingInfo.name,
+        shippingInfo.phone,
+        shippingInfo.address,
+        shippingInfo.district || '',
+        shippingInfo.city || '',
+        shippingInfo.note || '',
+        payment,
+        shippingMethod,
+        subtotal,
+        Number(shipping || 0),
+        total,
+      ]
+    );
+
+    for (const vi of verifiedItems) {
+      await query(
+        `INSERT INTO order_items (order_id, product_id, name, image, color, size, qty, price)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+        [orderId, vi.productId, vi.name, vi.image, vi.color, vi.size, vi.qty, vi.price]
+      );
+      await query('UPDATE products SET stock = stock - $1 WHERE id = $2', [vi.qty, vi.productId]);
+    }
+
+    const orderRes = await query('SELECT * FROM orders WHERE id = $1', [orderId]);
+    res.status(201).json(await hydrateOrder(orderRes.rows[0]));
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/orders/my', authenticateToken, async (req, res) => {
+  const result = await query('SELECT * FROM orders WHERE user_id = $1 ORDER BY created_at DESC', [req.user.id]);
+  const orders = await Promise.all(result.rows.map(hydrateOrder));
+  res.json(orders);
+});
+
+app.get('/api/orders/:id', async (req, res) => {
+  const result = await query('SELECT * FROM orders WHERE id = $1', [req.params.id]);
+  if (!result.rows[0]) return res.status(404).json({ error: 'Không tìm thấy đơn hàng.' });
+  res.json(await hydrateOrder(result.rows[0]));
+});
+
+// ==================== ADMIN SERVICE ====================
+app.get('/api/admin/stats', authenticateToken, requireAdmin, async (_req, res) => {
+  const prodCount = await query('SELECT COUNT(*) AS cnt FROM products');
+  const orderCount = await query('SELECT COUNT(*) AS cnt FROM orders');
+  const userCount = await query("SELECT COUNT(*) AS cnt FROM users WHERE role = 'customer'");
+  const revenueRes = await query("SELECT COALESCE(SUM(total), 0) AS total FROM orders WHERE status != 'cancelled'");
+  res.json({
+    totalProducts: Number(prodCount.rows[0].cnt),
+    totalOrders: Number(orderCount.rows[0].cnt),
+    totalCustomers: Number(userCount.rows[0].cnt),
+    totalRevenue: Number(revenueRes.rows[0].total),
+  });
+});
+
+app.get('/api/admin/orders', authenticateToken, requireAdmin, async (_req, res) => {
+  const result = await query('SELECT * FROM orders ORDER BY created_at DESC');
+  const orders = await Promise.all(result.rows.map(hydrateOrder));
+  res.json(orders);
+});
+
+app.patch('/api/admin/orders/:id/status', authenticateToken, requireAdmin, async (req, res) => {
+  const allowed = ['confirmed', 'shipping', 'delivered', 'cancelled'];
+  const { status } = req.body;
+  if (!allowed.includes(status)) return res.status(400).json({ error: 'Trạng thái không hợp lệ.' });
+  const result = await query('UPDATE orders SET status = $1 WHERE id = $2 RETURNING *', [status, req.params.id]);
+  if (!result.rows[0]) return res.status(404).json({ error: 'Không tìm thấy đơn hàng.' });
+  res.json(await hydrateOrder(result.rows[0]));
+});
+
+// ==================== SUPER ADMIN: SUB-ADMIN MANAGEMENT ====================
+app.get('/api/admin/admins', authenticateToken, requireSuperAdmin, async (_req, res) => {
+  const result = await query(
+    "SELECT id, name, email, phone, role, created_at FROM users WHERE role IN ('super_admin', 'admin') ORDER BY id ASC"
+  );
+  res.json(result.rows);
+});
+
+app.post('/api/admin/admins', authenticateToken, requireSuperAdmin, async (req, res) => {
+  try {
+    const { name, email, password, phone = '' } = req.body;
+    if (!name || !email || !password) {
+      return res.status(400).json({ error: 'Vui lòng nhập đầy đủ tên, email và mật khẩu.' });
+    }
+    const normalized = email.trim().toLowerCase();
+    const existing = await query('SELECT id FROM users WHERE email = $1', [normalized]);
+    if (existing.rows.length > 0) {
+      return res.status(409).json({ error: 'Email này đã tồn tại.' });
+    }
+    const passwordHash = await bcrypt.hash(password, 10);
+    const result = await query(
+      `INSERT INTO users (name, email, password_hash, phone, role)
+       VALUES ($1, $2, $3, $4, 'admin')
+       RETURNING id, name, email, phone, role, created_at`,
+      [name.trim(), normalized, passwordHash, phone]
+    );
+    res.status(201).json(result.rows[0]);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.delete('/api/admin/admins/:id', authenticateToken, requireSuperAdmin, async (req, res) => {
+  const id = Number(req.params.id);
+  const target = await query('SELECT id, role FROM users WHERE id = $1', [id]);
+  if (!target.rows[0]) return res.status(404).json({ error: 'Không tìm thấy tài khoản.' });
+  if (target.rows[0].role === 'super_admin') {
+    return res.status(400).json({ error: 'Không thể xóa tài khoản Admin gốc.' });
+  }
+  await query('DELETE FROM users WHERE id = $1', [id]);
+  res.json({ success: true });
+});
+
+// Serve clothes-shop static frontend
+const publicDir = path.join(__dirname, '..', 'public');
+app.use(express.static(publicDir));
+
+initDb()
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log(`[UNIQLO CLOTHES-SHOP] Server running on http://localhost:${PORT} (${usePostgres ? 'PostgreSQL' : 'SQLite'})`);
+    });
+  })
+  .catch((err) => {
+    console.error('Database initialization failed:', err);
+    process.exit(1);
+  });

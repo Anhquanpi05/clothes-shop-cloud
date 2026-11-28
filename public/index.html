@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UNIQLO Vietnam — LifeWear</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/home.css">
+  <!-- Swiper carousel -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+</head>
+<body>
+
+<!-- Page loader -->
+<div class="page-loader"><div class="loader-ring"></div></div>
+
+<!-- Nav injected by JS -->
+<div id="nav-root"></div>
+
+<!-- ── HERO CAROUSEL ────────────────────────────────────────── -->
+<section class="hero">
+  <div class="swiper hero-swiper">
+    <div class="swiper-wrapper">
+
+      <div class="swiper-slide hero-slide" style="background:#1a3a5c">
+        <div class="hero-bg" style="background:url('https://placehold.co/1440x600/1a3a5c/ffffff?text=HEATTECH+2024') center/cover no-repeat"></div>
+        <div class="hero-content">
+          <p class="hero-label">MÙA ĐÔNG 2024</p>
+          <h1 class="hero-title">HEATTECH<br>Extra Warm</h1>
+          <p class="hero-desc">Giữ ấm gấp 2.25 lần — Siêu mỏng nhẹ</p>
+          <div class="hero-actions">
+            <a href="products.html?category=heattech" class="btn btn-white btn-lg">Mua Ngay</a>
+            <a href="products.html?category=heattech" class="btn btn-outline" style="color:#fff;border-color:#fff">Xem Thêm</a>
+          </div>
+        </div>
+        <div class="hero-image">
+          <img src="https://placehold.co/560x640/e8eef5/1a3a5c?text=HEATTECH+Model" alt="HEATTECH">
+        </div>
+      </div>
+
+      <div class="swiper-slide hero-slide" style="background:#2d4a1e">
+        <div class="hero-bg" style="background:url('https://placehold.co/1440x600/2d4a1e/ffffff?text=AIRism+Collection') center/cover no-repeat"></div>
+        <div class="hero-content">
+          <p class="hero-label">BỘ SƯU TẬP MỚI</p>
+          <h1 class="hero-title">AIRism<br>Cotton</h1>
+          <p class="hero-desc">Thoáng mát — Chống ẩm — Cả ngày</p>
+          <div class="hero-actions">
+            <a href="products.html?category=airism" class="btn btn-white btn-lg">Khám Phá</a>
+          </div>
+        </div>
+        <div class="hero-image">
+          <img src="https://placehold.co/560x640/d4e8d4/2d4a1e?text=AIRism+Model" alt="AIRism">
+        </div>
+      </div>
+
+      <div class="swiper-slide hero-slide" style="background:#8b0000">
+        <div class="hero-bg"></div>
+        <div class="hero-content">
+          <p class="hero-label">⚡ FLASH SALE</p>
+          <h1 class="hero-title">Giảm Đến<br>50%</h1>
+          <p class="hero-desc">Hàng nghìn sản phẩm — Giá sốc hôm nay</p>
+          <div class="hero-actions">
+            <a href="products.html?sale=true" class="btn btn-white btn-lg">Săn Sale</a>
+          </div>
+        </div>
+        <div class="hero-image">
+          <img src="https://placehold.co/560x640/f5e0e0/8b0000?text=Sale+Model" alt="Sale">
+        </div>
+      </div>
+
+    </div>
+    <div class="swiper-pagination"></div>
+    <div class="swiper-button-prev"></div>
+    <div class="swiper-button-next"></div>
+  </div>
+</section>
+
+<!-- ── CATEGORY TILES ───────────────────────────────────────── -->
+<section class="section">
+  <div class="container">
+    <div class="cat-tiles">
+      <a href="products.html?category=men" class="cat-tile">
+        <img src="https://placehold.co/400x500/f5f5f5/333?text=Nam" alt="Nam">
+        <div class="cat-tile__label">Nam</div>
+      </a>
+      <a href="products.html?category=women" class="cat-tile">
+        <img src="https://placehold.co/400x500/fff0f5/333?text=Nữ" alt="Nữ">
+        <div class="cat-tile__label">Nữ</div>
+      </a>
+      <a href="products.html?category=kids" class="cat-tile">
+        <img src="https://placehold.co/400x500/f0fff0/333?text=Trẻ+Em" alt="Trẻ Em">
+        <div class="cat-tile__label">Trẻ Em</div>
+      </a>
+      <a href="products.html?sale=true" class="cat-tile cat-tile--sale">
+        <img src="https://placehold.co/400x500/fff0f0/ff0000?text=SALE" alt="Sale">
+        <div class="cat-tile__label" style="color:var(--red)">SALE</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ── FEATURED PRODUCTS ─────────────────────────────────────── -->
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Sản Phẩm Nổi Bật</h2>
+      <a href="products.html" class="section-link">Xem tất cả →</a>
+    </div>
+    <div class="product-grid" id="featured-grid"></div>
+  </div>
+</section>
+
+<!-- ── COLLECTIONS BANNER ───────────────────────────────────── -->
+<section class="section collections-section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Bộ Sưu Tập</h2>
+    </div>
+    <div class="collections-grid" id="collections-grid"></div>
+  </div>
+</section>
+
+<!-- ── NEW ARRIVALS ──────────────────────────────────────────── -->
+<section class="section" style="background:var(--gray-100);padding:60px 0">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Hàng Mới Về</h2>
+      <a href="products.html?badge=NEW" class="section-link">Xem tất cả →</a>
+    </div>
+    <div class="product-grid" id="new-grid"></div>
+  </div>
+</section>
+
+<!-- ── PROMOTION BANNER ──────────────────────────────────────── -->
+<section class="promo-banner">
+  <div class="promo-banner__inner">
+    <div class="promo-banner__content">
+      <p class="promo-label">ĐẶC BIỆT</p>
+      <h2>Mua 2 Giảm 20%<br>Mua 3 Giảm 30%</h2>
+      <p>Áp dụng cho toàn bộ sản phẩm AIRism và HEATTECH</p>
+      <a href="products.html" class="btn btn-red btn-lg" style="margin-top:20px">Mua Ngay</a>
+    </div>
+    <div class="promo-banner__image">
+      <img src="https://placehold.co/600x400/fff8f0/cc6600?text=Combo+Deal" alt="Promo">
+    </div>
+  </div>
+</section>
+
+<!-- ── SALE PRODUCTS ─────────────────────────────────────────── -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title" style="color:var(--red)">🔥 Đang Sale</h2>
+      <a href="products.html?sale=true" class="section-link">Xem tất cả →</a>
+    </div>
+    <div class="product-grid" id="sale-grid"></div>
+  </div>
+</section>
+
+<!-- ── USP STRIP ─────────────────────────────────────────────── -->
+<section class="usp-strip">
+  <div class="container">
+    <div class="usp-grid">
+      <div class="usp-item">
+        <div class="usp-icon">🚚</div>
+        <div><strong>Miễn Phí Vận Chuyển</strong><p>Đơn từ 500.000đ</p></div>
+      </div>
+      <div class="usp-item">
+        <div class="usp-icon">↩️</div>
+        <div><strong>Đổi Trả 30 Ngày</strong><p>Miễn phí đổi trả</p></div>
+      </div>
+      <div class="usp-item">
+        <div class="usp-icon">🛡️</div>
+        <div><strong>Chính Hãng 100%</strong><p>Cam kết chất lượng</p></div>
+      </div>
+      <div class="usp-item">
+        <div class="usp-icon">💬</div>
+        <div><strong>Hỗ Trợ 24/7</strong><p>Luôn sẵn sàng giúp bạn</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── NEWSLETTER ────────────────────────────────────────────── -->
+<section class="newsletter-section">
+  <div class="newsletter-inner">
+    <h2>Đăng Ký Nhận Ưu Đãi</h2>
+    <p>Nhận thông báo về sản phẩm mới và khuyến mãi đặc biệt</p>
+    <form class="newsletter-form" id="newsletter-form">
+      <input type="email" placeholder="Nhập email của bạn..." required>
+      <button type="submit" class="btn btn-red">Đăng Ký</button>
+    </form>
+    <p class="newsletter-note">Bằng cách đăng ký, bạn đồng ý với chính sách bảo mật của chúng tôi</p>
+  </div>
+</section>
+
+<!-- Footer -->
+<div id="footer-root"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script src="data/products.js"></script>
+<script src="js/main.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>
