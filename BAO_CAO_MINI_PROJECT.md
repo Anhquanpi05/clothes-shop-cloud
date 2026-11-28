@@ -249,8 +249,10 @@ Sau khi đăng nhập Render Dashboard bằng tài khoản GitHub, người dùn
 4. **Environment Variables:** Lưu trữ an toàn `DATABASE_URL`, `JWT_SECRET`, `NODE_ENV`.
 5. **Auto-Deploy & Health Check:** Tự động build lại mỗi khi `git push` lên nhánh `main` và kiểm tra sức khỏe qua `/api/health`.
 
-> *[Chèn Hình 2.1: Giao diện Dashboard của Render sau khi đăng nhập]*
-> *[Chèn Hình 2.2: Giao diện Blueprint và danh sách dịch vụ trên Render]*
+![Hình 2.1: Giao diện Dashboard của Render sau khi đăng nhập](images/hinh-2-1.png)
+*Hình 2.1: Giao diện Dashboard của Render sau khi đăng nhập*
+![Hình 2.2: Giao diện Blueprint và danh sách dịch vụ trên Render](images/hinh-2-2-blueprint.png)
+*Hình 2.2: Giao diện Blueprint và danh sách dịch vụ trên Render*
 
 ### 2.3. Tính hợp lý của dịch vụ Render đối với bài toán (So sánh với AWS, Azure, GCP)
 
@@ -305,14 +307,16 @@ Thời gian thực hiện dự kiến trong **04 tuần** (28 ngày):
    git remote add origin https://github.com/Anhquanpi05/clothes-shop-cloud.git
    git push -u origin main
    ```
-> *[Chèn Hình 5.1: Kho mã nguồn dự án đã được đẩy thành công lên GitHub]*
+![Hình 5.1: Kho mã nguồn dự án đã được đẩy thành công lên GitHub](images/hinh-5-1.png)
+*Hình 5.1: Kho mã nguồn dự án đã được đẩy thành công lên GitHub*
 
 ### Bước 2: Đăng nhập Render và kết nối tài khoản GitHub
 1. Truy cập `https://render.com` → chọn **Đăng nhập / Bắt đầu** → đăng nhập bằng tài khoản **GitHub**.
 2. Tại Render Dashboard, bấm **`+ New`** → chọn **Blueprint**.
 3. Cấp quyền cho Render truy cập repository `Anhquanpi05/clothes-shop-cloud` (hoặc dán link public repository).
 
-> *[Chèn Hình 5.2: Màn hình kết nối kho GitHub trên Render]*
+![Hình 5.2: Màn hình kết nối kho GitHub trên Render](images/hinh-5-2.jpg)
+*Hình 5.2: Màn hình kết nối kho GitHub trên Render*
 
 ### Bước 3: Triển khai đồng thời Database và Web Service qua Blueprint (`render.yaml`)
 1. Sau khi chọn repo `Anhquanpi05/clothes-shop-cloud`, Render tự động đọc tệp `render.yaml` và hiển thị 2 tài nguyên sẽ được tạo:
@@ -321,7 +325,8 @@ Thời gian thực hiện dự kiến trong **04 tuần** (28 ngày):
 2. Nhập **Blueprint Name** là `clothes-shop-blueprint`, giữ nguyên Branch `main`.
 3. Bấm **Deploy Blueprint**.
 
-> *[Chèn Hình 5.3: Màn hình xác nhận Blueprint với 2 tài nguyên clothes-shop-db và uniqlo-clothes-shop-cloud]*
+![Hình 5.3: Màn hình Blueprint với 2 tài nguyên clothes-shop-db và uniqlo-clothes-shop-cloud](images/hinh-2-2-blueprint.png)
+*Hình 5.3: Màn hình Blueprint với 2 tài nguyên clothes-shop-db và uniqlo-clothes-shop-cloud*
 
 ### Bước 4: Theo dõi quá trình Build & Kiểm tra trạng thái Live
 1. Render tiến hành khởi tạo PostgreSQL (`Available`) và chạy `npm install` → `npm start` cho Web Service.
@@ -330,8 +335,10 @@ Thời gian thực hiện dự kiến trong **04 tuần** (28 ngày):
    - Trạng thái góc trên chuyển thành **Live** màu xanh.
 3. Nhấn vào đường dẫn `https://uniqlo-clothes-shop-cloud.onrender.com` để truy cập website trên Internet.
 
-> *[Chèn Hình 5.4: Màn hình Blueprint Sync thành công với 2 dấu tích xanh]*
-> *[Chèn Hình 5.5: Nhật ký Logs trạng thái Live của Web Service trên Render]*
+![Hình 5.4: Màn hình Blueprint Sync thành công với 2 dịch vụ hoạt động](images/hinh-2-2-blueprint.png)
+*Hình 5.4: Màn hình Blueprint Sync thành công với 2 dịch vụ hoạt động*
+![Hình 5.5: Nhật ký Logs trạng thái Live của Web Service trên Render](images/hinh-5-5.jpg)
+*Hình 5.5: Nhật ký Logs trạng thái Live của Web Service trên Render*
 
 ---
 
@@ -350,22 +357,35 @@ Khi truy cập `https://uniqlo-clothes-shop-cloud.onrender.com/api/health`, hệ
 ### 6.2. Các giao diện và tính năng của sản phẩm
 1. **Trang chủ & Danh mục sản phẩm (`index.html`, `products.html`):**
    - Thanh điều hướng thuần Việt (*Nam, Nữ, Trẻ Em, Giảm Giá, Giữ Nhiệt*), thanh tìm kiếm từ khóa, banner bộ sưu tập và lưới 16 sản phẩm thời trang kèm ảnh thực tế, giá bán, giá gốc, nhãn `GIẢM GIÁ` / `MỚI`.
-   > *[Chèn Hình 6.1: Giao diện trang chủ UNIQLO Clothes-Shop trên Render]*
+   ![Hình 6.1: Giao diện trang chủ UNIQLO Clothes-Shop trên Render](images/hinh-6-1.jpg)
+*Hình 6.1: Giao diện trang chủ UNIQLO Clothes-Shop trên Render*
 2. **Chi tiết sản phẩm (`product-detail.html`):**
    - Hiển thị ảnh chính/phụ, mô tả, chọn màu sắc, chọn kích thước (`XS`–`XXL`), số lượng tồn kho và nút thêm vào giỏ hàng.
-   > *[Chèn Hình 6.2: Giao diện chi tiết sản phẩm và chọn Size/Màu]*
+   ![Hình 6.2: Giao diện chi tiết sản phẩm và chọn Size/Màu](images/hinh-6-2.jpg)
+*Hình 6.2: Giao diện chi tiết sản phẩm và chọn Size/Màu*
 3. **Giỏ hàng & Thanh toán (`cart.html`, `checkout.html`, `order-confirm.html`):**
    - Cập nhật số lượng sản phẩm, tự động tính phí ship (miễn phí đơn từ 500.000đ), đặt hàng lưu vào PostgreSQL, sinh mã đơn `UQ...` và trừ tồn kho.
-   > *[Chèn Hình 6.3: Giao diện Giỏ hàng và Thanh toán đơn hàng]*
+   ![Hình 6.3a: Giao diện Giỏ hàng](images/hinh-6-3a.png)
+*Hình 6.3a: Giao diện Giỏ hàng*
+
+![Hình 6.3b: Giao diện Thanh toán đơn hàng](images/hinh-6-3b.png)
+*Hình 6.3b: Giao diện Thanh toán đơn hàng*
 4. **Đăng nhập, Đăng ký & Tài khoản (`login.html`, `register.html`, `account.html`):**
    - Có sẵn nút **Điền Khách Demo** (`khachhang@uniqlo.vn` / `User@123`) và **Điền Admin Demo** (`admin@uniqlo.vn` / `Admin@123`) để thuận tiện khi trình diễn.
    - Trang `account.html` cho phép khách hàng xem lịch sử đơn hàng, danh sách yêu thích và cập nhật hồ sơ cá nhân.
-   > *[Chèn Hình 6.4: Giao diện Đăng nhập và Trang Tài khoản khách hàng]*
+   ![Hình 6.4a: Giao diện Đăng nhập](images/hinh-6-4a.png)
+*Hình 6.4a: Giao diện Đăng nhập*
+
+![Hình 6.4b: Giao diện Đăng ký tài khoản](images/hinh-6-4b.png)
+*Hình 6.4b: Giao diện Đăng ký tài khoản*
 5. **Trang Quản trị phân cấp (`admin.html`):**
    - **Admin 1 (`admin1@uniqlo.vn` / `Admin@123`) & Admin 2 (`admin2@uniqlo.vn` / `Admin@123`):** Xem 4 thẻ thống kê, đổi trạng thái đơn hàng, thêm/sửa/xóa sản phẩm.
    - **Admin gốc (`admin@uniqlo.vn` / `Admin@123`):** Có toàn quyền như trên và mở thêm mục **Quản Lý Tài Khoản Admin** để tạo mới hoặc xóa tài khoản Admin cấp dưới.
-   > *[Chèn Hình 6.5: Giao diện Admin Dashboard — Thống kê, Đơn hàng và Sản phẩm]*
-   > *[Chèn Hình 6.6: Giao diện Quản Lý Tài Khoản Admin (chỉ hiển thị với Admin gốc)]*
+![Hình 6.5: Giao diện Admin Dashboard — Thống kê, Đơn hàng và Sản phẩm](images/hinh-6-5.png)
+*Hình 6.5: Giao diện Admin Dashboard — Thống kê, Đơn hàng và Sản phẩm*
+
+![Hình 6.6: Giao diện Quản Lý Tài Khoản Admin (chỉ hiển thị với Admin gốc)](images/hinh-6-6.png)
+*Hình 6.6: Giao diện Quản Lý Tài Khoản Admin (chỉ hiển thị với Admin gốc)*
 
 ### 6.3. Bảng kết quả kiểm thử hệ thống (Test Cases)
 
