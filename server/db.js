@@ -204,6 +204,24 @@ async function seedInitialData() {
       `INSERT INTO users (name, email, password_hash, phone, role) VALUES ($1, $2, $3, $4, $5)`,
       ['Nguyễn Minh Anh', 'khachhang@uniqlo.vn', userHash, '0987654321', 'customer']
     );
+  } else {
+    // Ensure existing DBs upgrade admin@uniqlo.vn to super_admin and have admin1/admin2
+    await query(
+      `UPDATE users SET role = 'super_admin', name = 'Admin Gốc (Super Admin)' WHERE email = 'admin@uniqlo.vn' AND role != 'super_admin'`
+    );
+    const adminHash = await bcrypt.hash('Admin@123', 10);
+    for (const [name, email, phone] of [
+      ['Admin 1 (Nhân viên Kho)', 'admin1@uniqlo.vn', '0902222221'],
+      ['Admin 2 (Nhân viên Đơn)', 'admin2@uniqlo.vn', '0902222222'],
+    ]) {
+      const ex = await query('SELECT id FROM users WHERE email = $1', [email]);
+      if (ex.rows.length === 0) {
+        await query(
+          `INSERT INTO users (name, email, password_hash, phone, role) VALUES ($1, $2, $3, $4, 'admin')`,
+          [name, email, adminHash, phone]
+        );
+      }
+    }
   }
 
   const existingProducts = await query('SELECT COUNT(*) AS cnt FROM products');
