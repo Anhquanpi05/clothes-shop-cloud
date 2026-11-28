@@ -41,14 +41,14 @@ function renderSaleProducts() {
 function renderCollections() {
   const grid = document.getElementById("collections-grid");
   grid.innerHTML = COLLECTIONS.map(c => `
-    <a href="${c.href}" class="collection-card">
+    <div class="collection-card" onclick="location.href='${c.href}'" style="cursor:pointer">
       <img src="${c.image}" alt="${c.name}">
       <div class="collection-card__info">
         <h3>${c.name}</h3>
         <p>${c.desc}</p>
         <a href="${c.href}">Khám Phá →</a>
       </div>
-    </a>
+    </div>
   `).join("");
 }
 
