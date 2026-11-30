@@ -131,6 +131,24 @@
     </div>
   </div>
 
+  <div class="admin-section">
+    <h2>Yêu Cầu Hỗ Trợ / Liên Hệ Từ Khách Hàng</h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Khách Hàng</th>
+            <th>Tiêu Đề & Nội Dung</th>
+            <th>Trạng Thái</th>
+            <th>Thao Tác</th>
+          </tr>
+        </thead>
+        <tbody id="contacts-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
   <div class="admin-section" id="subadmin-section" style="display:none">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
       <h2 style="margin-bottom:0;border:none;padding:0">Quản Lý Tài Khoản Admin (Chỉ Admin Gốc)</h2>
@@ -261,13 +279,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 async function loadDashboard(isSuperAdmin = false) {
-  const [stats, orders, prods, subscribers, customers, analytics] = await Promise.all([
+  const [stats, orders, prods, subscribers, customers, analytics, contacts] = await Promise.all([
     apiFetch("/api/admin/stats"),
     apiFetch("/api/admin/orders"),
     apiFetch("/api/products"),
     apiFetch("/api/admin/subscribers"),
     apiFetch("/api/admin/customers"),
     apiFetch("/api/admin/analytics"),
+    apiFetch("/api/admin/contacts"),
   ]);
   allProducts = prods;
 
@@ -360,6 +379,16 @@ async function loadDashboard(isSuperAdmin = false) {
       </td>
     </tr>
   `).join("") : `<tr><td colspan="5" style="text-align:center;color:var(--gray-400)">Chưa có khách hàng đăng ký nhận ưu đãi.</td></tr>`;
+
+  document.getElementById("contacts-tbody").innerHTML = contacts.length ? contacts.map(ct => `
+    <tr>
+      <td>#${ct.id}</td>
+      <td><strong>${ct.name}</strong><br><span style="color:var(--gray-600)">${ct.email}</span></td>
+      <td><strong>${ct.subject}</strong><br><span style="color:var(--gray-600)">${ct.message}</span></td>
+      <td><span style="padding:3px 8px;font-size:11px;font-weight:700;background:${ct.status==='resolved'?'#dcfce7':'#fef3c7'};color:${ct.status==='resolved'?'#166534':'#92400e'}">${ct.status === 'resolved' ? 'ĐÃ XỬ LÝ' : 'CHỜ XỬ LÝ'}</span></td>
+      <td>${ct.status === 'resolved' ? '-' : `<button class="btn btn-outline btn-sm" onclick="resolveContact(${ct.id})">Đánh dấu đã xử lý</button>`}</td>
+    </tr>
+  `).join("") : `<tr><td colspan="5" style="text-align:center;color:var(--gray-400)">Chưa có yêu cầu hỗ trợ nào.</td></tr>`;
 
   if (isSuperAdmin) {
     document.getElementById("subadmin-section").style.display = "block";
@@ -504,6 +533,12 @@ async function grantVoucher(id, email) {
   } catch (err) {
     Toast.show(err.message, "error");
   }
+}
+
+async function resolveContact(id) {
+  await apiFetch(`/api/admin/contacts/${id}/resolve`, { method: "PATCH" });
+  Toast.show(`Đã xử lý yêu cầu #${id}`, "success");
+  loadDashboard(Auth.get()?.role === 'super_admin');
 }
 
 async function grantCustomerVoucher(id, email) {

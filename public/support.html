@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hỗ Trợ & Thông Tin — UNIQLO Vietnam</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .sup-wrap { max-width: 1100px; margin: 0 auto; padding: 36px 20px 64px; display: grid; grid-template-columns: 260px 1fr; gap: 32px; }
+    .sup-nav { display: flex; flex-direction: column; gap: 6px; }
+    .sup-nav a { padding: 10px 14px; font-size: 13px; border: 1px solid var(--gray-200); color: var(--black); }
+    .sup-nav a.active { background: var(--black); color: #fff; border-color: var(--black); font-weight: 700; }
+    .sup-card { background: #fff; border: 1px solid var(--gray-200); padding: 28px; }
+    .sup-card h1 { font-size: 22px; margin-bottom: 14px; border-bottom: 2px solid var(--red); padding-bottom: 10px; }
+    .sup-card p, .sup-card li { font-size: 14px; color: var(--gray-600); line-height: 1.7; margin-bottom: 8px; }
+    .sup-form { margin-top: 20px; display: grid; gap: 12px; max-width: 560px; }
+    .sup-form input, .sup-form textarea { padding: 10px 12px; border: 1px solid var(--gray-300); font-size: 14px; width: 100%; }
+    @media (max-width: 768px) { .sup-wrap { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div id="nav-root"></div>
+
+<div class="sup-wrap">
+  <aside class="sup-nav" id="sup-nav"></aside>
+  <main class="sup-card" id="sup-content"></main>
+</div>
+
+<div id="footer-root"></div>
+<script src="data/products.js"></script>
+<script src="js/main.js"></script>
+<script>
+const PAGES = {
+  "huong-dan": {
+    title: "Hướng Dẫn Mua Hàng",
+    html: `<p>Quy trình đặt hàng trực tuyến tại UNIQLO Clothes-Shop gồm 4 bước đơn giản:</p>
+      <ol style="padding-left:20px">
+        <li>Tìm kiếm hoặc chọn danh mục sản phẩm (Nam, Nữ, Trẻ Em, Giảm Giá, Giữ Nhiệt).</li>
+        <li>Chọn màu sắc, kích thước (XS–XXL) và bấm <strong>Thêm Vào Giỏ</strong> hoặc <strong>Mua Ngay</strong>.</li>
+        <li>Kiểm tra Giỏ hàng, nhập mã Voucher ưu đãi (nếu có) rồi bấm <strong>Tiến Hành Thanh Toán</strong>.</li>
+        <li>Điền thông tin nhận hàng, chọn hình thức thanh toán (COD / Chuyển khoản / MoMo) và xác nhận.</li>
+      </ol>`
+  },
+  "doi-tra": {
+    title: "Chính Sách Đổi Trả (30 Ngày)",
+    html: `<p>Khách hàng được hỗ trợ đổi size hoặc đổi sản phẩm lỗi trong vòng <strong>30 ngày</strong> kể từ ngày nhận hàng:</p>
+      <ul style="padding-left:20px">
+        <li>Sản phẩm còn nguyên tem mác, chưa qua sử dụng hoặc giặt ủi.</li>
+        <li>Miễn phí đổi trả đối với lỗi sản xuất hoặc giao sai mẫu/size.</li>
+        <li>Với đơn hàng chưa giao (trạng thái <em>Đã xác nhận</em>), bạn có thể bấm <strong>Hủy Đơn</strong> trực tiếp trong trang Tài Khoản.</li>
+      </ul>`
+  },
+  "van-chuyen": {
+    title: "Vận Chuyển & Giao Hàng",
+    html: `<ul style="padding-left:20px">
+      <li><strong>Giao Hàng Tiêu Chuẩn (3–5 ngày):</strong> 30.000đ (<strong>Miễn phí</strong> cho đơn từ 500.000đ).</li>
+      <li><strong>Giao Hàng Nhanh (1–2 ngày):</strong> 60.000đ toàn quốc.</li>
+      <li><strong>Giao Trong Ngày:</strong> 80.000đ (áp dụng nội thành Hà Nội & TP.HCM).</li>
+    </ul>`
+  },
+  "bang-size": {
+    title: "Bảng Quy Đổi Kích Thước (Size)",
+    html: `<table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:8px">
+      <thead><tr style="background:var(--gray-100)"><th style="padding:10px;border:1px solid var(--gray-200)">Size</th><th style="padding:10px;border:1px solid var(--gray-200)">Chiều cao (cm)</th><th style="padding:10px;border:1px solid var(--gray-200)">Cân nặng (kg)</th><th style="padding:10px;border:1px solid var(--gray-200)">Ngực (cm)</th></tr></thead>
+      <tbody>
+        <tr><td style="padding:8px;border:1px solid var(--gray-200);font-weight:700">S</td><td style="padding:8px;border:1px solid var(--gray-200);text-align:center">155–165</td><td style="padding:8px;border:1px solid var(--gray-200);text-align:center">48–56</td><td style="padding:8px;border:1px solid var(--gray-200);text-align:center">80–88</td></tr>
+        <tr><td style="padding:8px;border:1px solid var(--gray-200);font-weight:700">M</td><td style="padding:8px;border:1px solid var(--gray-200);text-align:center">165–172</td><td style="padding:8px;border:1px solid var(--gray-200);text-align:center">56–65</td><td style="padding:8px;border:1px solid var(--gray-200);text-align:center">88–96</td></tr>
+        <tr><td style="padding:8px;border:1px solid var(--gray-200);font-weight:700">L</td><td style="padding:8px;border:1px solid var(--gray-200);text-align:center">172–178</td><td style="padding:8px;border:1px solid var(--gray-200);text-align:center">65–74</td><td style="padding:8px;border:1px solid var(--gray-200);text-align:center">96–104</td></tr>
+        <tr><td style="padding:8px;border:1px solid var(--gray-200);font-weight:700">XL</td><td style="padding:8px;border:1px solid var(--gray-200);text-align:center">178–185</td><td style="padding:8px;border:1px solid var(--gray-200);text-align:center">74–85</td><td style="padding:8px;border:1px solid var(--gray-200);text-align:center">104–112</td></tr>
+      </tbody>
+    </table>`
+  },
+  "lien-he": {
+    title: "Liên Hệ & Gửi Yêu Cầu Hỗ Trợ",
+    html: `<div style="margin-bottom:16px">
+        <a href="https://zalo.me/0964246338" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;background:#0068ff;color:#fff;padding:10px 18px;border-radius:8px;font-weight:700;font-size:14px">
+          <svg width="24" height="24" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="48" height="48" rx="12" fill="#fff"/><path d="M24 6C13.5 6 5 13.4 5 22.5c0 5.1 2.7 9.7 7 12.7L10 42l7.4-3.7c2.1.6 4.3.9 6.6.9 10.5 0 19-7.4 19-16.5S34.5 6 24 6z" fill="#0068FF"/><text x="24" y="27" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" font-family="Arial,sans-serif">Zalo</text></svg>
+          Chat Zalo Hỗ Trợ: 0964 246 338
+        </a>
+      </div>
+      <p>Hoặc gửi câu hỏi/góp ý của bạn trực tiếp cho đội ngũ Quản trị viên:</p>
+      <form class="sup-form" onsubmit="sendContact(event)">
+        <input id="c-name" required placeholder="Họ và tên *" value="${Auth.get()?.name || ''}">
+        <input id="c-email" type="email" required placeholder="Email liên hệ *" value="${Auth.get()?.email || ''}">
+        <input id="c-subject" required placeholder="Tiêu đề (VD: Hỏi về đơn hàng / Đổi size)">
+        <textarea id="c-msg" rows="4" required placeholder="Nội dung chi tiết..."></textarea>
+        <button type="submit" class="btn btn-primary">Gửi Yêu Cầu Hỗ Trợ</button>
+      </form>`
+  },
+  "gioi-thieu": {
+    title: "Giới Thiệu Hệ Thống",
+    html: `<p><strong>UNIQLO Clothes-Shop Cloud</strong> là dự án Website Thương mại điện tử Thời trang tối giản, được xây dựng theo kiến trúc hướng dịch vụ (SOA / RESTful API) và vận hành trên nền tảng Public Cloud Render + Managed PostgreSQL.</p>`
+  },
+  "tin-tuc": {
+    title: "Tin Tức & Khuyến Mãi",
+    html: `<p>🔥 <strong>Ưu đãi Thu Đông 2026:</strong> Giảm đến 50% dòng sản phẩm Giữ Nhiệt & Áo Khoác Phao. Đăng ký nhận ưu đãi ở trang chủ để nhận Voucher riêng từ Admin.</p>`
+  },
+  "tuyen-dung": {
+    title: "Tuyển Dụng",
+    html: `<p>Chúng tôi luôn tìm kiếm nhân sự nhiệt huyết cho các vị trí Tư vấn bán hàng, Quản lý kho vận và Phát triển hệ thống Cloud. Vui lòng gửi thông tin qua mục <strong>Liên Hệ</strong>.</p>`
+  },
+  "ben-vung": {
+    title: "Phát Triển Bền Vững",
+    html: `<p>Cam kết sử dụng chất liệu Cotton hữu cơ, sợi tái chế và tối ưu hạ tầng điện toán đám mây nhằm giảm thiểu năng lượng tiêu thụ.</p>`
+  },
+  "cua-hang": {
+    title: "Hệ Thống Cửa Hàng",
+    html: `<ul style="padding-left:20px">
+      <li><strong>Hà Nội:</strong> Vincom Center Phạm Ngọc Thạch & Lotte Mall Tây Hồ.</li>
+      <li><strong>TP. Hồ Chí Minh:</strong> Đồng Khởi (Quận 1) & Crescent Mall (Quận 7).</li>
+    </ul>`
+  }
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("nav-root").innerHTML = renderNav();
+  document.getElementById("footer-root").innerHTML = renderFooter();
+  Cart.updateBadge();
+  initMegaMenu();
+
+  const tab = new URLSearchParams(location.search).get("tab") || "huong-dan";
+  const current = PAGES[tab] || PAGES["huong-dan"];
+
+  document.getElementById("sup-nav").innerHTML = Object.entries(PAGES).map(([k, v]) =>
+    `<a href="support.html?tab=${k}" class="${k === tab ? 'active' : ''}">${v.title}</a>`
+  ).join("");
+
+  document.getElementById("sup-content").innerHTML = `<h1>${current.title}</h1>${current.html}`;
+});
+
+async function sendContact(e) {
+  e.preventDefault();
+  try {
+    const res = await apiFetch("/api/contacts", {
+      method: "POST",
+      body: JSON.stringify({
+        name: document.getElementById("c-name").value.trim(),
+        email: document.getElementById("c-email").value.trim(),
+        subject: document.getElementById("c-subject").value.trim(),
+        message: document.getElementById("c-msg").value.trim(),
+      }),
+    });
+    Toast.show(res.message, "success");
+    e.target.reset();
+  } catch (err) {
+    Toast.show(err.message, "error");
+  }
+}
+</script>
+</body>
+</html>

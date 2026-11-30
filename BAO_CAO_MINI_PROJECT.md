@@ -231,6 +231,8 @@ erDiagram
 | `GET` | `/api/admin/customers` | `admin` / `super_admin` | Thống kê danh sách khách hàng, số đơn đã đặt, tổng chi tiêu |
 | `POST` | `/api/admin/customers/:id/voucher` | `admin` / `super_admin` | Cấp mã Voucher trực tiếp cho khách hàng đã đăng ký |
 | `GET` | `/api/admin/analytics` | `admin` / `super_admin` | Dữ liệu biểu đồ doanh thu theo trạng thái đơn và Top 5 sản phẩm bán chạy |
+| `POST` | `/api/contacts` | Công khai | Khách hàng gửi yêu cầu hỗ trợ / liên hệ từ trang `support.html` |
+| `GET/PATCH` | `/api/admin/contacts/:id/resolve` | `admin` / `super_admin` | Admin xem danh sách và đánh dấu đã xử lý yêu cầu hỗ trợ |
 
 ### 1.7. Mô hình phân quyền bảo mật 3 cấp (RBAC)
 Hệ thống áp dụng cơ chế kiểm soát truy cập theo vai trò (Role-Based Access Control) thông qua middleware `server/middleware/auth.js`:

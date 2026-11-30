@@ -680,6 +680,40 @@ app.get('/api/admin/analytics', authenticateToken, requireAdmin, async (_req, re
   });
 });
 
+// ==================== CONTACT / SUPPORT SERVICE ====================
+app.post('/api/contacts', async (req, res) => {
+  try {
+    const name = String(req.body.name || '').trim();
+    const email = String(req.body.email || '').trim();
+    const subject = String(req.body.subject || 'Hỗ trợ khách hàng').trim();
+    const message = String(req.body.message || '').trim();
+    if (!name || !email || !message) {
+      return res.status(400).json({ error: 'Vui lòng nhập đầy đủ họ tên, email và nội dung.' });
+    }
+    const result = await query(
+      `INSERT INTO contacts (name, email, subject, message) VALUES ($1, $2, $3, $4) RETURNING *`,
+      [name, email, subject, message]
+    );
+    res.status(201).json({ message: 'Đã gửi yêu cầu hỗ trợ! Chúng tôi sẽ phản hồi sớm.', contact: result.rows[0] });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/admin/contacts', authenticateToken, requireAdmin, async (_req, res) => {
+  const result = await query('SELECT * FROM contacts ORDER BY id DESC');
+  res.json(result.rows);
+});
+
+app.patch('/api/admin/contacts/:id/resolve', authenticateToken, requireAdmin, async (req, res) => {
+  const result = await query(
+    "UPDATE contacts SET status = 'resolved' WHERE id = $1 RETURNING *",
+    [Number(req.params.id)]
+  );
+  if (!result.rows[0]) return res.status(404).json({ error: 'Không tìm thấy yêu cầu.' });
+  res.json(result.rows[0]);
+});
+
 // Serve clothes-shop static frontend
 const publicDir = path.join(__dirname, '..', 'public');
 app.use(express.static(publicDir));

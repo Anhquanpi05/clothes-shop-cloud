@@ -275,6 +275,7 @@ function renderFooter() {
         <div class="nav-logo"><a href="index.html"><span class="nav-logo__icon">U</span>UNIQLO</a></div>
         <p>Thời trang tối giản — Chất lượng bền đẹp, giá cả hợp lý cho cuộc sống hàng ngày.</p>
         <div class="footer-social">
+          <a href="https://zalo.me/0964246338" target="_blank" rel="noopener" title="Zalo: 0964246338" style="display:inline-flex;align-items:center;justify-content:center;background:#0068ff;color:#fff;border-radius:6px;padding:2px 6px;font-size:11px;font-weight:800;width:auto">Zalo</a>
           <a href="#" title="Facebook">ⓕ</a>
           <a href="#" title="Instagram">ⓘ</a>
           <a href="#" title="TikTok">⊺</a>
@@ -285,22 +286,22 @@ function renderFooter() {
         <li><a href="products.html?category=men">Nam</a></li>
         <li><a href="products.html?category=women">Nữ</a></li>
         <li><a href="products.html?category=kids">Trẻ Em</a></li>
-        <li><a href="products.html?sale=true">Sale</a></li>
-        <li><a href="products.html?category=heattech">HEATTECH</a></li>
+        <li><a href="products.html?sale=true">Giảm Giá</a></li>
+        <li><a href="products.html?category=heattech">Giữ Nhiệt</a></li>
       </ul></div>
       <div class="footer-col"><h4>Hỗ Trợ</h4><ul>
-        <li><a href="#">Hướng Dẫn Mua Hàng</a></li>
-        <li><a href="#">Chính Sách Đổi Trả</a></li>
-        <li><a href="#">Vận Chuyển & Giao Hàng</a></li>
-        <li><a href="#">Bảng Size</a></li>
-        <li><a href="#">Liên Hệ</a></li>
+        <li><a href="support.html?tab=huong-dan">Hướng Dẫn Mua Hàng</a></li>
+        <li><a href="support.html?tab=doi-tra">Chính Sách Đổi Trả</a></li>
+        <li><a href="support.html?tab=van-chuyen">Vận Chuyển & Giao Hàng</a></li>
+        <li><a href="support.html?tab=bang-size">Bảng Size</a></li>
+        <li><a href="https://zalo.me/0964246338" target="_blank" rel="noopener">Liên Hệ (Zalo: 0964246338)</a></li>
       </ul></div>
       <div class="footer-col"><h4>Về UNIQLO</h4><ul>
-        <li><a href="#">Giới Thiệu</a></li>
-        <li><a href="#">Tin Tức</a></li>
-        <li><a href="#">Tuyển Dụng</a></li>
-        <li><a href="#">Bền Vững</a></li>
-        <li><a href="#">Cửa Hàng</a></li>
+        <li><a href="support.html?tab=gioi-thieu">Giới Thiệu</a></li>
+        <li><a href="support.html?tab=tin-tuc">Tin Tức</a></li>
+        <li><a href="support.html?tab=tuyen-dung">Tuyển Dụng</a></li>
+        <li><a href="support.html?tab=ben-vung">Bền Vững</a></li>
+        <li><a href="support.html?tab=cua-hang">Cửa Hàng</a></li>
       </ul></div>
       <div class="footer-col"><h4>Thanh Toán</h4>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
