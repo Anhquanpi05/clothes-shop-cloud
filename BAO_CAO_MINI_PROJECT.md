@@ -221,6 +221,10 @@ erDiagram
 | `GET` | `/api/admin/admins` | Chỉ `super_admin` | Lấy danh sách tài khoản Admin gốc và Admin cấp dưới |
 | `POST` | `/api/admin/admins` | Chỉ `super_admin` | Tạo mới tài khoản Admin cấp dưới (`role = 'admin'`) |
 | `DELETE` | `/api/admin/admins/:id` | Chỉ `super_admin` | Xóa tài khoản Admin cấp dưới (chặn xóa `super_admin`) |
+| `POST` | `/api/subscribers` | Công khai | Khách hàng đăng ký email nhận ưu đãi ở trang chủ |
+| `GET` | `/api/admin/subscribers` | `admin` / `super_admin` | Xem danh sách khách hàng đăng ký nhận ưu đãi |
+| `POST` | `/api/admin/subscribers/:id/voucher` | `admin` / `super_admin` | Admin cấp mã Voucher và % giảm giá cho khách hàng |
+| `GET` | `/api/vouchers/check` | Công khai | Kiểm tra tính hợp lệ của mã Voucher tại Giỏ hàng |
 
 ### 1.7. Mô hình phân quyền bảo mật 3 cấp (RBAC)
 Hệ thống áp dụng cơ chế kiểm soát truy cập theo vai trò (Role-Based Access Control) thông qua middleware `server/middleware/auth.js`:

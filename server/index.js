@@ -501,6 +501,27 @@ app.post('/api/admin/subscribers/:id/voucher', authenticateToken, requireAdmin, 
   }
 });
 
+app.get('/api/vouchers/check', async (req, res) => {
+  const code = String(req.query.code || '').trim().toUpperCase();
+  if (!code) return res.status(400).json({ error: 'Vui lòng nhập mã giảm giá.' });
+  const defaults = { UNIQLO10: 10, SAVE20: 20, STUDENT15: 15 };
+  if (defaults[code]) {
+    return res.json({ valid: true, code, discount_percent: defaults[code] });
+  }
+  const result = await query(
+    'SELECT voucher_code, discount_percent FROM subscribers WHERE UPPER(voucher_code) = $1 AND discount_percent > 0 LIMIT 1',
+    [code]
+  );
+  if (result.rows[0]) {
+    return res.json({
+      valid: true,
+      code: result.rows[0].voucher_code,
+      discount_percent: Number(result.rows[0].discount_percent),
+    });
+  }
+  return res.status(404).json({ valid: false, error: 'Mã giảm giá không hợp lệ hoặc chưa được kích hoạt.' });
+});
+
 // Serve clothes-shop static frontend
 const publicDir = path.join(__dirname, '..', 'public');
 app.use(express.static(publicDir));

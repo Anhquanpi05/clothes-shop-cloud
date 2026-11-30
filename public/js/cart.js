@@ -126,15 +126,15 @@ function confirmClearCart() {
   if (confirm("Xóa toàn bộ giỏ hàng?")) { Cart.clear(); renderCartPage(); }
 }
 
-const COUPONS = { UNIQLO10: 10, SAVE20: 20, STUDENT15: 15 };
-function applyCoupon(e) {
+async function applyCoupon(e) {
   e.preventDefault();
   const code = document.getElementById("coupon-input").value.trim().toUpperCase();
   const msg = document.getElementById("coupon-msg");
-  if (COUPONS[code]) {
-    msg.innerHTML = `<span style="color:#22c55e">✓ Mã hợp lệ — Giảm ${COUPONS[code]}%</span>`;
-    Toast.show(`Áp dụng mã "${code}" thành công! -${COUPONS[code]}%`, "success");
-  } else {
-    msg.innerHTML = `<span style="color:var(--red)">✕ Mã không hợp lệ</span>`;
+  try {
+    const data = await apiFetch(`/api/vouchers/check?code=${encodeURIComponent(code)}`);
+    msg.innerHTML = `<span style="color:#22c55e">✓ Mã hợp lệ — Giảm ${data.discount_percent}%</span>`;
+    Toast.show(`Áp dụng mã "${data.code}" thành công! -${data.discount_percent}%`, "success");
+  } catch (err) {
+    msg.innerHTML = `<span style="color:var(--red)">✕ ${err.message || "Mã không hợp lệ"}</span>`;
   }
 }
