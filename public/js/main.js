@@ -184,7 +184,45 @@ function initMobileMenu() {
 function initSearchBar() {
   const form = document.querySelector(".nav-search");
   if (!form) return;
-  form.addEventListener("submit", e => { e.preventDefault(); const q = form.querySelector("input").value.trim(); if (q) window.location.href = `products.html?q=${encodeURIComponent(q)}`; });
+  const input = form.querySelector("input");
+  form.style.position = "relative";
+
+  const box = document.createElement("div");
+  box.style.cssText = "position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #e5e7eb;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:999;display:none;max-height:340px;overflow-y:auto";
+  form.appendChild(box);
+
+  input.addEventListener("input", () => {
+    const q = input.value.trim().toLowerCase();
+    if (!q || typeof PRODUCTS === "undefined") {
+      box.style.display = "none";
+      return;
+    }
+    const matches = PRODUCTS.filter(p => p.name.toLowerCase().includes(q)).slice(0, 5);
+    if (!matches.length) {
+      box.innerHTML = `<div style="padding:12px;font-size:13px;color:#888">Không tìm thấy sản phẩm phù hợp</div>`;
+    } else {
+      box.innerHTML = matches.map(p => `
+        <a href="product-detail.html?id=${p.id}" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #f3f4f6;color:#111;text-decoration:none">
+          <img src="${p.image}" alt="${p.name}" style="width:40px;height:48px;object-fit:cover;flex-shrink:0">
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name}</div>
+            <div style="font-size:12px;color:#e60012;font-weight:700">${fmt(p.price)}</div>
+          </div>
+        </a>
+      `).join("");
+    }
+    box.style.display = "block";
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!form.contains(e.target)) box.style.display = "none";
+  });
+
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const q = input.value.trim();
+    if (q) window.location.href = `products.html?q=${encodeURIComponent(q)}`;
+  });
 }
 
 // ── Shared Nav HTML ──────────────────────────────────────────

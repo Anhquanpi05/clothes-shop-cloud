@@ -139,6 +139,26 @@ function renderProfileForm(user) {
       </div>
       <button type="submit" class="btn btn-primary" style="margin-top:8px">Lưu Thay Đổi</button>
     </form>
+
+    <hr style="margin:28px 0;border:none;border-top:1px solid var(--gray-200)">
+    <h3 style="font-size:16px;font-weight:700;margin-bottom:14px">Đổi Mật Khẩu</h3>
+    <form class="profile-form" id="pw-change-form" onsubmit="changePassword(event)">
+      <div class="form-group">
+        <label class="form-label">Mật Khẩu Hiện Tại *</label>
+        <input type="password" class="form-input" id="pw-old" required placeholder="••••••••">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Mật Khẩu Mới *</label>
+          <input type="password" class="form-input" id="pw-new" required minlength="6" placeholder="Ít nhất 6 ký tự">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Xác Nhận Mật Khẩu Mới *</label>
+          <input type="password" class="form-input" id="pw-confirm" required placeholder="Nhập lại mật khẩu mới">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-outline">Cập Nhật Mật Khẩu</button>
+    </form>
   `;
 }
 
@@ -161,6 +181,27 @@ async function saveProfile(e) {
   try {
     await Auth.updateProfile({ name, phone, gender });
     Toast.show("Đã lưu thông tin thành công!", "success");
+  } catch (err) {
+    Toast.show(err.message, "error");
+  }
+}
+
+async function changePassword(e) {
+  e.preventDefault();
+  const currentPassword = document.getElementById("pw-old").value;
+  const newPassword = document.getElementById("pw-new").value;
+  const confirm = document.getElementById("pw-confirm").value;
+  if (newPassword !== confirm) {
+    Toast.show("Mật khẩu xác nhận không khớp", "error");
+    return;
+  }
+  try {
+    const res = await apiFetch("/api/auth/password", {
+      method: "PUT",
+      body: JSON.stringify({ currentPassword, newPassword }),
+    });
+    Toast.show(res.message, "success");
+    document.getElementById("pw-change-form").reset();
   } catch (err) {
     Toast.show(err.message, "error");
   }

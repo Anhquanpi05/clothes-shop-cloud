@@ -156,6 +156,25 @@ app.put('/api/auth/profile', authenticateToken, async (req, res) => {
   res.json({ user: result.rows[0] });
 });
 
+app.put('/api/auth/password', authenticateToken, async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+    if (!currentPassword || !newPassword || String(newPassword).length < 6) {
+      return res.status(400).json({ error: 'Mật khẩu mới phải có ít nhất 6 ký tự.' });
+    }
+    const uRes = await query('SELECT id, password_hash FROM users WHERE id = $1', [req.user.id]);
+    const user = uRes.rows[0];
+    if (!user || !(await bcrypt.compare(currentPassword, user.password_hash))) {
+      return res.status(401).json({ error: 'Mật khẩu hiện tại không đúng.' });
+    }
+    const newHash = await bcrypt.hash(newPassword, 10);
+    await query('UPDATE users SET password_hash = $1 WHERE id = $2', [newHash, req.user.id]);
+    res.json({ message: 'Đổi mật khẩu thành công!' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // ==================== CATALOG SERVICE ====================
 app.get('/api/products', async (_req, res) => {
   const result = await query('SELECT * FROM products ORDER BY id ASC');

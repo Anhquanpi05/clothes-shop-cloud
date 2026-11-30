@@ -209,6 +209,7 @@ erDiagram
 | `POST` | `/api/auth/login` | Công khai | Xác thực thông tin đăng nhập, trả về `user` và `token` |
 | `GET` | `/api/auth/me` | Đã đăng nhập | Lấy thông tin tài khoản từ JWT |
 | `PUT` | `/api/auth/profile` | Đã đăng nhập | Cập nhật họ tên, SĐT, giới tính |
+| `PUT` | `/api/auth/password` | Đã đăng nhập | Đổi mật khẩu tài khoản (xác thực mật khẩu cũ) |
 | `POST` | `/api/orders` | Công khai / Đã ĐN | Tạo đơn hàng mới, kiểm tra và trừ tồn kho |
 | `GET` | `/api/orders/my` | Đã đăng nhập | Lấy lịch sử đơn hàng của cá nhân |
 | `GET` | `/api/orders/:id` | Công khai | Tra cứu chi tiết đơn hàng theo mã `UQ...` |
