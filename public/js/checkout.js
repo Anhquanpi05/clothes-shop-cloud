@@ -10,17 +10,24 @@ document.addEventListener("DOMContentLoaded", () => {
   Cart.updateBadge();
   initMegaMenu();
 
-  // Pre-fill user data
+  // Pre-fill user data & previous checkout info
+  let savedInfo = null;
+  try { savedInfo = JSON.parse(localStorage.getItem("uq_checkout_info") || "null"); } catch { savedInfo = null; }
   const user = Auth.get();
-  if (user) { const emailEl = document.getElementById("email"); if (emailEl) emailEl.value = user.email; }
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el && v) el.value = v; };
+  setVal("email", savedInfo?.email || user?.email || "");
+  setVal("lastName", savedInfo?.lastName || (user?.name ? user.name.split(" ")[0] : ""));
+  setVal("firstName", savedInfo?.firstName || (user?.name ? user.name.split(" ").slice(1).join(" ") : ""));
+  setVal("phone", savedInfo?.phone || user?.phone || "");
+  setVal("address", savedInfo?.address || "");
 
   renderCheckoutSummary();
   initPaymentToggle();
   initShippingToggle();
-  initVietnamAddress();
+  initVietnamAddress(savedInfo);
 });
 
-async function initVietnamAddress() {
+async function initVietnamAddress(savedInfo = null) {
   const cityEl = document.getElementById("city");
   const distEl = document.getElementById("district");
   if (!cityEl || !distEl) return;
@@ -49,6 +56,12 @@ async function initVietnamAddress() {
     distEl.innerHTML = `<option value="">Chọn quận/huyện...</option>` +
       districts.map(d => `<option value="${d.name}">${d.name}</option>`).join("");
   });
+
+  if (savedInfo?.city) {
+    cityEl.value = savedInfo.city;
+    cityEl.dispatchEvent(new Event("change"));
+    if (savedInfo?.district) distEl.value = savedInfo.district;
+  }
 }
 
 function renderCheckoutSummary() {
@@ -146,6 +159,15 @@ async function placeOrder() {
   btn.textContent = "⏳ Đang xử lý...";
 
   try {
+    localStorage.setItem("uq_checkout_info", JSON.stringify({
+      email: document.getElementById("email").value.trim(),
+      lastName: document.getElementById("lastName").value.trim(),
+      firstName: document.getElementById("firstName").value.trim(),
+      phone: document.getElementById("phone").value.trim(),
+      address: document.getElementById("address").value.trim(),
+      city: document.getElementById("city").value.trim(),
+      district: document.getElementById("district").value.trim(),
+    }));
     let voucher = null;
     try { voucher = JSON.parse(localStorage.getItem("uq_voucher") || "null"); } catch { voucher = null; }
     const order = await Orders.place({
