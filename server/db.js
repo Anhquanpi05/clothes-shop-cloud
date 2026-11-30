@@ -92,6 +92,8 @@ async function initDb() {
       shipping_method VARCHAR(40) NOT NULL DEFAULT 'standard',
       subtotal INTEGER NOT NULL,
       shipping_fee INTEGER NOT NULL DEFAULT 0,
+      voucher_code VARCHAR(50) DEFAULT '',
+      discount_amount INTEGER NOT NULL DEFAULT 0,
       total INTEGER NOT NULL,
       status VARCHAR(30) NOT NULL DEFAULT 'confirmed',
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -114,6 +116,16 @@ async function initDb() {
       email VARCHAR(150) UNIQUE NOT NULL,
       voucher_code VARCHAR(50) DEFAULT '',
       discount_percent INTEGER NOT NULL DEFAULT 0,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS reviews (
+      id SERIAL PRIMARY KEY,
+      product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+      user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      author_name VARCHAR(120) NOT NULL,
+      rating INTEGER NOT NULL,
+      comment TEXT NOT NULL,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
   `;
@@ -164,6 +176,8 @@ async function initDb() {
       shipping_method TEXT NOT NULL DEFAULT 'standard',
       subtotal INTEGER NOT NULL,
       shipping_fee INTEGER NOT NULL DEFAULT 0,
+      voucher_code TEXT DEFAULT '',
+      discount_amount INTEGER NOT NULL DEFAULT 0,
       total INTEGER NOT NULL,
       status TEXT NOT NULL DEFAULT 'confirmed',
       created_at TEXT DEFAULT CURRENT_TIMESTAMP
@@ -182,18 +196,37 @@ async function initDb() {
     );
 
     CREATE TABLE IF NOT EXISTS subscribers (
-      id SERIAL PRIMARY KEY,
-      email VARCHAR(150) UNIQUE NOT NULL,
-      voucher_code VARCHAR(50) DEFAULT '',
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      email TEXT UNIQUE NOT NULL,
+      voucher_code TEXT DEFAULT '',
       discount_percent INTEGER NOT NULL DEFAULT 0,
-      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS reviews (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+      user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      author_name TEXT NOT NULL,
+      rating INTEGER NOT NULL,
+      comment TEXT NOT NULL,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
     );
   `;
 
   if (usePostgres) {
     await pgPool.query(schemaPg);
+    await pgPool.query("ALTER TABLE orders ADD COLUMN IF NOT EXISTS voucher_code VARCHAR(50) DEFAULT ''");
+    await pgPool.query("ALTER TABLE orders ADD COLUMN IF NOT EXISTS discount_amount INTEGER NOT NULL DEFAULT 0");
   } else {
     sqliteDb.exec(schemaSqlite);
+    const cols = sqliteDb.prepare('PRAGMA table_info(orders)').all().map((c) => c.name);
+    if (!cols.includes('voucher_code')) {
+      sqliteDb.exec("ALTER TABLE orders ADD COLUMN voucher_code TEXT DEFAULT ''");
+    }
+    if (!cols.includes('discount_amount')) {
+      sqliteDb.exec('ALTER TABLE orders ADD COLUMN discount_amount INTEGER NOT NULL DEFAULT 0');
+    }
   }
 
   await seedInitialData();

@@ -47,8 +47,11 @@ function updateTotals() {
     const p = PRODUCTS.find(x => x.id === i.productId);
     return s + (p?.originalPrice || p?.price || i.price) * i.qty;
   }, 0);
-  const saved = originalTotal - subtotal;
-  const total = subtotal + shipFee;
+  let voucher = null;
+  try { voucher = JSON.parse(localStorage.getItem("uq_voucher") || "null"); } catch { voucher = null; }
+  const voucherDiscount = voucher ? Math.round((subtotal * voucher.discount_percent) / 100) : 0;
+  const saved = (originalTotal - subtotal) + voucherDiscount;
+  const total = Math.max(0, subtotal - voucherDiscount) + shipFee;
 
   const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
   setT("co-subtotal", fmt(subtotal));
@@ -111,12 +114,15 @@ async function placeOrder() {
   btn.textContent = "⏳ Đang xử lý...";
 
   try {
+    let voucher = null;
+    try { voucher = JSON.parse(localStorage.getItem("uq_voucher") || "null"); } catch { voucher = null; }
     const order = await Orders.place({
       email: document.getElementById("email").value.trim(),
       items: Cart.get(),
       subtotal: Cart.total(),
       shipping: shipFee,
       total: Cart.total() + shipFee,
+      voucherCode: voucher?.code || "",
       shippingInfo: {
         name: `${document.getElementById("lastName").value} ${document.getElementById("firstName").value}`.trim(),
         phone: document.getElementById("phone").value.trim(),
@@ -129,6 +135,7 @@ async function placeOrder() {
       shippingMethod: document.querySelector("input[name='shipping']:checked").value,
     });
     Cart.clear();
+    localStorage.removeItem("uq_voucher");
     window.location.href = `order-confirm.html?id=${order.id}`;
   } catch (err) {
     Toast.show(err.message, "error");

@@ -31,8 +31,11 @@ function renderCartPage() {
     const p = PRODUCTS.find(x => x.id === i.productId);
     return s + (p?.originalPrice || p?.price || i.price) * i.qty;
   }, 0);
-  const saved = originalTotal - subtotal;
-  const total = subtotal + shipping;
+  let voucher = null;
+  try { voucher = JSON.parse(localStorage.getItem("uq_voucher") || "null"); } catch { voucher = null; }
+  const voucherDiscount = voucher ? Math.round((subtotal * voucher.discount_percent) / 100) : 0;
+  const saved = (originalTotal - subtotal) + voucherDiscount;
+  const total = Math.max(0, subtotal - voucherDiscount) + shipping;
 
   root.innerHTML = `
   <div class="cart-items">
@@ -54,10 +57,12 @@ function renderCartPage() {
     ${shipping > 0 ? `<div style="font-size:11px;color:var(--gray-600);margin-bottom:8px">Mua thêm ${fmt(500000 - subtotal)} để được miễn phí ship</div>` : ""}
 
     <form class="coupon-form" onsubmit="applyCoupon(event)">
-      <input type="text" id="coupon-input" placeholder="Nhập mã giảm giá..." >
-      <button type="submit">Áp Dụng</button>
+      <input type="text" id="coupon-input" placeholder="Nhập mã giảm giá..." value="${voucher ? voucher.code : ""}">
+      <button type="submit">Áp Dụng</button> 
     </form>
-    <div id="coupon-msg" style="font-size:12px;margin-bottom:8px"></div>
+    <div id="coupon-msg" style="font-size:12px;margin-bottom:8px">
+      ${voucher ? `<span style="color:#22c55e">✓ Đang áp dụng mã ${voucher.code} (-${voucher.discount_percent}% = -${fmt(voucherDiscount)})</span>` : ""}
+    </div>
 
     <div class="summary-row total">
       <span>Tổng Cộng</span>
@@ -132,9 +137,11 @@ async function applyCoupon(e) {
   const msg = document.getElementById("coupon-msg");
   try {
     const data = await apiFetch(`/api/vouchers/check?code=${encodeURIComponent(code)}`);
-    msg.innerHTML = `<span style="color:#22c55e">✓ Mã hợp lệ — Giảm ${data.discount_percent}%</span>`;
+    localStorage.setItem("uq_voucher", JSON.stringify({ code: data.code, discount_percent: data.discount_percent }));
     Toast.show(`Áp dụng mã "${data.code}" thành công! -${data.discount_percent}%`, "success");
+    renderCart();
   } catch (err) {
+    localStorage.removeItem("uq_voucher");
     msg.innerHTML = `<span style="color:var(--red)">✕ ${err.message || "Mã không hợp lệ"}</span>`;
   }
 }

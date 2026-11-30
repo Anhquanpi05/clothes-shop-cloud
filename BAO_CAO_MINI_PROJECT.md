@@ -225,6 +225,12 @@ erDiagram
 | `GET` | `/api/admin/subscribers` | `admin` / `super_admin` | Xem danh sách khách hàng đăng ký nhận ưu đãi |
 | `POST` | `/api/admin/subscribers/:id/voucher` | `admin` / `super_admin` | Admin cấp mã Voucher và % giảm giá cho khách hàng |
 | `GET` | `/api/vouchers/check` | Công khai | Kiểm tra tính hợp lệ của mã Voucher tại Giỏ hàng |
+| `GET` | `/api/products/:id/reviews` | Công khai | Lấy danh sách đánh giá & nhận xét của sản phẩm |
+| `POST` | `/api/products/:id/reviews` | Công khai / Đã ĐN | Gửi đánh giá sao + bình luận và tự động tính lại điểm trung bình |
+| `PATCH` | `/api/orders/:id/cancel` | Đã đăng nhập | Khách hàng hủy đơn ở trạng thái `confirmed` và tự động hoàn tồn kho |
+| `GET` | `/api/admin/customers` | `admin` / `super_admin` | Thống kê danh sách khách hàng, số đơn đã đặt, tổng chi tiêu |
+| `POST` | `/api/admin/customers/:id/voucher` | `admin` / `super_admin` | Cấp mã Voucher trực tiếp cho khách hàng đã đăng ký |
+| `GET` | `/api/admin/analytics` | `admin` / `super_admin` | Dữ liệu biểu đồ doanh thu theo trạng thái đơn và Top 5 sản phẩm bán chạy |
 
 ### 1.7. Mô hình phân quyền bảo mật 3 cấp (RBAC)
 Hệ thống áp dụng cơ chế kiểm soát truy cập theo vai trò (Role-Based Access Control) thông qua middleware `server/middleware/auth.js`:
@@ -383,7 +389,8 @@ Khi truy cập `https://uniqlo-clothes-shop-cloud.onrender.com/api/health`, hệ
 ![Hình 6.4b: Giao diện Đăng ký tài khoản](images/hinh-6-4b.png)
 *Hình 6.4b: Giao diện Đăng ký tài khoản*
 5. **Trang Quản trị phân cấp (`admin.html`):**
-   - **Admin 1 (`admin1@uniqlo.vn` / `Admin@123`) & Admin 2 (`admin2@uniqlo.vn` / `Admin@123`):** Xem 4 thẻ thống kê, đổi trạng thái đơn hàng, thêm/sửa/xóa sản phẩm.
+   - **Biểu đồ & Thống kê:** Hiển thị 4 thẻ tổng quan, biểu đồ doanh thu theo trạng thái đơn và Top 5 sản phẩm bán chạy.
+   - **Admin 1 (`admin1@uniqlo.vn` / `Admin@123`) & Admin 2 (`admin2@uniqlo.vn` / `Admin@123`):** Duyệt/đổi trạng thái đơn hàng, thêm/sửa/xóa sản phẩm, quản lý khách hàng (xem chi tiêu, cấp Voucher) và cấp Voucher cho email đăng ký nhận ưu đãi.
    - **Admin gốc (`admin@uniqlo.vn` / `Admin@123`):** Có toàn quyền như trên và mở thêm mục **Quản Lý Tài Khoản Admin** để tạo mới hoặc xóa tài khoản Admin cấp dưới.
 ![Hình 6.5: Giao diện Admin Dashboard — Thống kê, Đơn hàng và Sản phẩm](images/hinh-6-5.png)
 *Hình 6.5: Giao diện Admin Dashboard — Thống kê, Đơn hàng và Sản phẩm*

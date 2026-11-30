@@ -42,6 +42,20 @@
   <div class="stats-grid" id="stats-grid"></div>
 
   <div class="admin-section">
+    <h2>Biểu Đồ Doanh Thu & Top Sản Phẩm Bán Chạy</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px">
+      <div style="background:var(--gray-100);padding:20px">
+        <h3 style="font-size:14px;margin-bottom:12px">Doanh Thu Theo Trạng Thái Đơn</h3>
+        <div id="chart-status" style="display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+      <div style="background:var(--gray-100);padding:20px">
+        <h3 style="font-size:14px;margin-bottom:12px">Top 5 Sản Phẩm Bán Chạy</h3>
+        <div id="chart-top" style="display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-section">
     <h2>Quản Lý Đơn Hàng</h2>
     <div class="table-scroll">
       <table>
@@ -75,6 +89,26 @@
           </tr>
         </thead>
         <tbody id="products-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="admin-section">
+    <h2>Quản Lý Khách Hàng (Tài Khoản & Chi Tiêu)</h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Họ Tên</th>
+            <th>Email</th>
+            <th>Số Đơn</th>
+            <th>Tổng Chi Tiêu</th>
+            <th>Voucher Hiện Tại</th>
+            <th>Thao Tác</th>
+          </tr>
+        </thead>
+        <tbody id="customers-tbody"></tbody>
       </table>
     </div>
   </div>
@@ -227,11 +261,13 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 async function loadDashboard(isSuperAdmin = false) {
-  const [stats, orders, prods, subscribers] = await Promise.all([
+  const [stats, orders, prods, subscribers, customers, analytics] = await Promise.all([
     apiFetch("/api/admin/stats"),
     apiFetch("/api/admin/orders"),
     apiFetch("/api/products"),
     apiFetch("/api/admin/subscribers"),
+    apiFetch("/api/admin/customers"),
+    apiFetch("/api/admin/analytics"),
   ]);
   allProducts = prods;
 
@@ -243,6 +279,47 @@ async function loadDashboard(isSuperAdmin = false) {
   `;
 
   const statusLabels = { confirmed: "Đã xác nhận", shipping: "Đang giao", delivered: "Đã giao", cancelled: "Đã hủy" };
+  const maxRev = Math.max(1, ...analytics.statusBreakdown.map(s => s.revenue));
+  document.getElementById("chart-status").innerHTML = analytics.statusBreakdown.length
+    ? analytics.statusBreakdown.map(s => `
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+          <span>${statusLabels[s.status] || s.status} (${s.count} đơn)</span>
+          <strong>${fmt(s.revenue)}</strong>
+        </div>
+        <div style="background:#e5e7eb;height:10px;border-radius:4px;overflow:hidden">
+          <div style="background:${s.status==='cancelled'?'#9ca3af':'var(--red)'};height:100%;width:${Math.round((s.revenue/maxRev)*100)}%"></div>
+        </div>
+      </div>
+    `).join("")
+    : `<p style="font-size:13px;color:var(--gray-400)">Chưa có dữ liệu đơn hàng.</p>`;
+
+  const maxQty = Math.max(1, ...analytics.topProducts.map(t => t.totalQty));
+  document.getElementById("chart-top").innerHTML = analytics.topProducts.length
+    ? analytics.topProducts.map(t => `
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+          <span>${t.name}</span>
+          <strong>${t.totalQty} sp (${fmt(t.totalSales)})</strong>
+        </div>
+        <div style="background:#e5e7eb;height:10px;border-radius:4px;overflow:hidden">
+          <div style="background:var(--black);height:100%;width:${Math.round((t.totalQty/maxQty)*100)}%"></div>
+        </div>
+      </div>
+    `).join("")
+    : `<p style="font-size:13px;color:var(--gray-400)">Chưa có sản phẩm nào được bán.</p>`;
+
+  document.getElementById("customers-tbody").innerHTML = customers.length ? customers.map(c => `
+    <tr>
+      <td>#${c.id}</td>
+      <td><strong>${c.name}</strong></td>
+      <td>${c.email}</td>
+      <td>${c.orderCount}</td>
+      <td><strong>${fmt(c.totalSpent)}</strong></td>
+      <td>${c.voucherCode ? `<span style="background:#dcfce7;color:#166534;padding:3px 8px;font-weight:700">${c.voucherCode} (-${c.discountPercent}%)</span>` : '<span style="color:var(--gray-400)">Chưa có</span>'}</td>
+      <td><button class="btn btn-outline btn-sm" onclick="grantCustomerVoucher(${c.id}, '${c.email}')">Cấp Voucher</button></td>
+    </tr>
+  `).join("") : `<tr><td colspan="7" style="text-align:center;color:var(--gray-400)">Chưa có khách hàng.</td></tr>`;
   document.getElementById("orders-tbody").innerHTML = orders.length ? orders.map(o => `
     <tr>
       <td><strong>#${o.id}</strong></td>
@@ -419,6 +496,23 @@ async function grantVoucher(id, email) {
   if (!percent) return;
   try {
     await apiFetch(`/api/admin/subscribers/${id}/voucher`, {
+      method: "POST",
+      body: JSON.stringify({ voucher_code: code, discount_percent: Number(percent) }),
+    });
+    Toast.show(`Đã cấp voucher ${code.toUpperCase()} (-${percent}%) cho ${email}`, "success");
+    loadDashboard(Auth.get()?.role === 'super_admin');
+  } catch (err) {
+    Toast.show(err.message, "error");
+  }
+}
+
+async function grantCustomerVoucher(id, email) {
+  const code = prompt(`Nhập mã Voucher cấp cho khách ${email}:`, "VIP20");
+  if (!code) return;
+  const percent = prompt("Nhập phần trăm giảm giá (1 - 100):", "20");
+  if (!percent) return;
+  try {
+    await apiFetch(`/api/admin/customers/${id}/voucher`, {
       method: "POST",
       body: JSON.stringify({ voucher_code: code, discount_percent: Number(percent) }),
     });

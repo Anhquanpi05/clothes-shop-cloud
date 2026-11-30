@@ -262,6 +262,21 @@ app.delete('/api/products/:id', authenticateToken, requireAdmin, async (req, res
 });
 
 // ==================== ORDER SERVICE ====================
+async function resolveVoucher(rawCode) {
+  const code = String(rawCode || '').trim().toUpperCase();
+  if (!code) return null;
+  const defaults = { UNIQLO10: 10, SAVE20: 20, STUDENT15: 15 };
+  if (defaults[code]) return { code, discount_percent: defaults[code] };
+  const result = await query(
+    'SELECT voucher_code, discount_percent FROM subscribers WHERE UPPER(voucher_code) = $1 AND discount_percent > 0 LIMIT 1',
+    [code]
+  );
+  if (result.rows[0]) {
+    return { code: result.rows[0].voucher_code, discount_percent: Number(result.rows[0].discount_percent) };
+  }
+  return null;
+}
+
 async function hydrateOrder(o) {
   const itemsRes = await query('SELECT * FROM order_items WHERE order_id = $1', [o.id]);
   return {
@@ -270,6 +285,8 @@ async function hydrateOrder(o) {
     email: o.customer_email,
     subtotal: Number(o.subtotal),
     shipping: Number(o.shipping_fee),
+    voucherCode: o.voucher_code || '',
+    discountAmount: Number(o.discount_amount || 0),
     total: Number(o.total),
     status: o.status,
     payment: o.payment_method,
@@ -304,6 +321,7 @@ app.post('/api/orders', optionalAuth, async (req, res) => {
       shippingInfo = {},
       payment = 'cod',
       shippingMethod = 'standard',
+      voucherCode = '',
     } = req.body;
 
     if (!items.length || !shippingInfo.name || !shippingInfo.phone || !shippingInfo.address) {
@@ -335,12 +353,22 @@ app.post('/api/orders', optionalAuth, async (req, res) => {
       });
     }
 
-    const total = subtotal + Number(shipping || 0);
+    let appliedCode = '';
+    let discountAmount = 0;
+    if (voucherCode) {
+      const v = await resolveVoucher(voucherCode);
+      if (v) {
+        appliedCode = v.code;
+        discountAmount = Math.round((subtotal * v.discount_percent) / 100);
+      }
+    }
+
+    const total = Math.max(0, subtotal - discountAmount) + Number(shipping || 0);
     const orderId = 'UQ' + Date.now();
 
     await query(
-      `INSERT INTO orders (id, user_id, customer_email, customer_name, customer_phone, address, district, city, note, payment_method, shipping_method, subtotal, shipping_fee, total, status)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, 'confirmed')`,
+      `INSERT INTO orders (id, user_id, customer_email, customer_name, customer_phone, address, district, city, note, payment_method, shipping_method, subtotal, shipping_fee, voucher_code, discount_amount, total, status)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, 'confirmed')`,
       [
         orderId,
         req.user ? req.user.id : null,
@@ -355,6 +383,8 @@ app.post('/api/orders', optionalAuth, async (req, res) => {
         shippingMethod,
         subtotal,
         Number(shipping || 0),
+        appliedCode,
+        discountAmount,
         total,
       ]
     );
@@ -370,6 +400,28 @@ app.post('/api/orders', optionalAuth, async (req, res) => {
 
     const orderRes = await query('SELECT * FROM orders WHERE id = $1', [orderId]);
     res.status(201).json(await hydrateOrder(orderRes.rows[0]));
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.patch('/api/orders/:id/cancel', authenticateToken, async (req, res) => {
+  try {
+    const orderRes = await query('SELECT * FROM orders WHERE id = $1 AND user_id = $2', [req.params.id, req.user.id]);
+    const order = orderRes.rows[0];
+    if (!order) return res.status(404).json({ error: 'Không tìm thấy đơn hàng của bạn.' });
+    if (order.status !== 'confirmed') {
+      return res.status(400).json({ error: 'Chỉ có thể hủy đơn hàng ở trạng thái Đã xác nhận.' });
+    }
+    await query("UPDATE orders SET status = 'cancelled' WHERE id = $1", [order.id]);
+    const itemsRes = await query('SELECT product_id, qty FROM order_items WHERE order_id = $1', [order.id]);
+    for (const it of itemsRes.rows) {
+      if (it.product_id) {
+        await query('UPDATE products SET stock = stock + $1 WHERE id = $2', [Number(it.qty), Number(it.product_id)]);
+      }
+    }
+    const updated = await query('SELECT * FROM orders WHERE id = $1', [order.id]);
+    res.json(await hydrateOrder(updated.rows[0]));
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -502,24 +554,130 @@ app.post('/api/admin/subscribers/:id/voucher', authenticateToken, requireAdmin, 
 });
 
 app.get('/api/vouchers/check', async (req, res) => {
-  const code = String(req.query.code || '').trim().toUpperCase();
-  if (!code) return res.status(400).json({ error: 'Vui lòng nhập mã giảm giá.' });
-  const defaults = { UNIQLO10: 10, SAVE20: 20, STUDENT15: 15 };
-  if (defaults[code]) {
-    return res.json({ valid: true, code, discount_percent: defaults[code] });
-  }
+  const v = await resolveVoucher(req.query.code);
+  if (v) return res.json({ valid: true, ...v });
+  return res.status(404).json({ valid: false, error: 'Mã giảm giá không hợp lệ hoặc chưa được kích hoạt.' });
+});
+
+// ==================== PRODUCT REVIEWS SERVICE ====================
+app.get('/api/products/:id/reviews', async (req, res) => {
   const result = await query(
-    'SELECT voucher_code, discount_percent FROM subscribers WHERE UPPER(voucher_code) = $1 AND discount_percent > 0 LIMIT 1',
-    [code]
+    'SELECT id, product_id, author_name, rating, comment, created_at FROM reviews WHERE product_id = $1 ORDER BY id DESC',
+    [Number(req.params.id)]
   );
-  if (result.rows[0]) {
-    return res.json({
-      valid: true,
-      code: result.rows[0].voucher_code,
-      discount_percent: Number(result.rows[0].discount_percent),
+  res.json(result.rows);
+});
+
+app.post('/api/products/:id/reviews', optionalAuth, async (req, res) => {
+  try {
+    const productId = Number(req.params.id);
+    const rating = Math.min(5, Math.max(1, Number(req.body.rating || 5)));
+    const comment = String(req.body.comment || '').trim();
+    const authorName = String(req.body.author_name || req.user?.name || 'Khách hàng').trim();
+    if (!comment) return res.status(400).json({ error: 'Vui lòng nhập nội dung đánh giá.' });
+
+    const inserted = await query(
+      `INSERT INTO reviews (product_id, user_id, author_name, rating, comment)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING id, product_id, author_name, rating, comment, created_at`,
+      [productId, req.user ? req.user.id : null, authorName, rating, comment]
+    );
+
+    const agg = await query(
+      'SELECT COUNT(*) AS cnt, COALESCE(AVG(rating), 4.5) AS avg_rating FROM reviews WHERE product_id = $1',
+      [productId]
+    );
+    const newCount = Number(agg.rows[0].cnt);
+    const newAvg = Math.round(Number(agg.rows[0].avg_rating) * 10) / 10;
+    await query('UPDATE products SET rating = $1, reviews = $2 WHERE id = $3', [newAvg, newCount, productId]);
+
+    res.status(201).json({ review: inserted.rows[0], rating: newAvg, reviews: newCount });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ==================== ADMIN CUSTOMERS & ANALYTICS ====================
+app.get('/api/admin/customers', authenticateToken, requireAdmin, async (_req, res) => {
+  const usersRes = await query(
+    "SELECT id, name, email, phone, created_at FROM users WHERE role = 'customer' ORDER BY id DESC"
+  );
+  const customers = [];
+  for (const u of usersRes.rows) {
+    const agg = await query(
+      "SELECT COUNT(*) AS order_count, COALESCE(SUM(total), 0) AS total_spent FROM orders WHERE user_id = $1 AND status != 'cancelled'",
+      [u.id]
+    );
+    const sub = await query('SELECT voucher_code, discount_percent FROM subscribers WHERE email = $1', [u.email]);
+    customers.push({
+      ...u,
+      orderCount: Number(agg.rows[0].order_count),
+      totalSpent: Number(agg.rows[0].total_spent),
+      voucherCode: sub.rows[0]?.voucher_code || '',
+      discountPercent: Number(sub.rows[0]?.discount_percent || 0),
     });
   }
-  return res.status(404).json({ valid: false, error: 'Mã giảm giá không hợp lệ hoặc chưa được kích hoạt.' });
+  res.json(customers);
+});
+
+app.post('/api/admin/customers/:id/voucher', authenticateToken, requireAdmin, async (req, res) => {
+  try {
+    const userRes = await query("SELECT id, email FROM users WHERE id = $1 AND role = 'customer'", [Number(req.params.id)]);
+    const customer = userRes.rows[0];
+    if (!customer) return res.status(404).json({ error: 'Không tìm thấy khách hàng.' });
+
+    const voucherCode = String(req.body.voucher_code || '').trim().toUpperCase();
+    const discountPercent = Math.min(100, Math.max(1, Number(req.body.discount_percent || 0)));
+    if (!voucherCode || !discountPercent) {
+      return res.status(400).json({ error: 'Vui lòng nhập mã voucher và % giảm giá (1-100).' });
+    }
+
+    const existing = await query('SELECT id FROM subscribers WHERE email = $1', [customer.email]);
+    if (existing.rows.length > 0) {
+      await query('UPDATE subscribers SET voucher_code = $1, discount_percent = $2 WHERE email = $3', [
+        voucherCode,
+        discountPercent,
+        customer.email,
+      ]);
+    } else {
+      await query('INSERT INTO subscribers (email, voucher_code, discount_percent) VALUES ($1, $2, $3)', [
+        customer.email,
+        voucherCode,
+        discountPercent,
+      ]);
+    }
+    res.json({ email: customer.email, voucher_code: voucherCode, discount_percent: discountPercent });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/admin/analytics', authenticateToken, requireAdmin, async (_req, res) => {
+  const statusRes = await query(
+    'SELECT status, COUNT(*) AS cnt, COALESCE(SUM(total), 0) AS revenue FROM orders GROUP BY status'
+  );
+  const topRes = await query(`
+    SELECT oi.product_id, oi.name, SUM(oi.qty) AS total_qty, SUM(oi.qty * oi.price) AS total_sales
+    FROM order_items oi
+    JOIN orders o ON oi.order_id = o.id
+    WHERE o.status != 'cancelled'
+    GROUP BY oi.product_id, oi.name
+    ORDER BY total_qty DESC
+    LIMIT 5
+  `);
+  res.json({
+    statusBreakdown: statusRes.rows.map((r) => ({
+      status: r.status,
+      count: Number(r.cnt),
+      revenue: Number(r.revenue),
+    })),
+    topProducts: topRes.rows.map((r) => ({
+      productId: r.product_id,
+      name: r.name,
+      totalQty: Number(r.total_qty),
+      totalSales: Number(r.total_sales),
+    })),
+  });
 });
 
 // Serve clothes-shop static frontend

@@ -106,6 +106,7 @@ function renderDetail() {
         <button class="pd-tab-btn" onclick="switchTab(this,'material')">Chất Liệu</button>
         <button class="pd-tab-btn" onclick="switchTab(this,'care')">Hướng Dẫn Giặt</button>
         <button class="pd-tab-btn" onclick="switchTab(this,'size')">Bảng Size</button>
+        <button class="pd-tab-btn" onclick="switchTab(this,'reviews');loadProductReviews(${p.id})">Đánh Giá (${p.reviews})</button>
       </div>
       <div class="pd-tab-panel active" id="tab-desc">
         <p>${p.description}</p>
@@ -144,6 +145,25 @@ function renderDetail() {
             ${["XS","S","M","L","XL","XXL"].map((s,i) => `<tr><td style="padding:8px 12px;border:1px solid var(--gray-200);font-weight:600">${s}</td><td style="padding:8px 12px;border:1px solid var(--gray-200);text-align:center">${76+i*4}</td><td style="padding:8px 12px;border:1px solid var(--gray-200);text-align:center">${62+i*4}</td><td style="padding:8px 12px;border:1px solid var(--gray-200);text-align:center">${84+i*4}</td></tr>`).join("")}
           </tbody>
         </table>
+      </div>
+      <div class="pd-tab-panel" id="tab-reviews">
+        <form id="review-form" onsubmit="submitProductReview(event, ${p.id})" style="margin-bottom:20px;background:var(--gray-100);padding:16px">
+          <div style="display:flex;gap:12px;margin-bottom:10px;flex-wrap:wrap">
+            <input type="text" id="rv-name" placeholder="Tên của bạn" style="flex:1;min-width:160px;padding:8px 10px;border:1px solid var(--gray-300)" value="${Auth.get()?.name || ''}">
+            <select id="rv-rating" style="padding:8px 10px;border:1px solid var(--gray-300)">
+              <option value="5">★★★★★ (5 sao)</option>
+              <option value="4">★★★★☆ (4 sao)</option>
+              <option value="3">★★★☆☆ (3 sao)</option>
+              <option value="2">★★☆☆☆ (2 sao)</option>
+              <option value="1">★☆☆☆☆ (1 sao)</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:8px">
+            <input type="text" id="rv-comment" required placeholder="Chia sẻ cảm nhận về chất liệu, form dáng..." style="flex:1;padding:8px 10px;border:1px solid var(--gray-300)">
+            <button type="submit" class="btn btn-primary btn-sm">Gửi Đánh Giá</button>
+          </div>
+        </form>
+        <div id="reviews-list" style="display:flex;flex-direction:column;gap:12px"></div>
       </div>
     </div>
   </div>
@@ -219,4 +239,42 @@ function renderRelated() {
   const grid = document.getElementById("related-grid");
   grid.innerHTML = related.map(p => productCardHTML(p)).join("");
   attachCardEvents(grid);
+}
+
+async function loadProductReviews(productId) {
+  const listEl = document.getElementById("reviews-list");
+  if (!listEl) return;
+  try {
+    const rows = await apiFetch(`/api/products/${productId}/reviews`);
+    listEl.innerHTML = rows.length ? rows.map(r => `
+      <div style="border-bottom:1px solid var(--gray-200);padding-bottom:10px">
+        <div style="display:flex;justify-content:space-between;font-size:13px">
+          <strong>${r.author_name}</strong>
+          <span style="color:#f59e0b">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</span>
+        </div>
+        <p style="font-size:13px;color:var(--gray-600);margin-top:4px">${r.comment}</p>
+      </div>
+    `).join("") : `<p style="font-size:13px;color:var(--gray-400)">Chưa có đánh giá nào. Hãy là người đầu tiên nhận xét!</p>`;
+  } catch (err) {
+    listEl.innerHTML = `<p style="color:var(--red);font-size:13px">${err.message}</p>`;
+  }
+}
+
+async function submitProductReview(e, productId) {
+  e.preventDefault();
+  try {
+    await apiFetch(`/api/products/${productId}/reviews`, {
+      method: "POST",
+      body: JSON.stringify({
+        author_name: document.getElementById("rv-name").value.trim() || "Khách hàng",
+        rating: Number(document.getElementById("rv-rating").value),
+        comment: document.getElementById("rv-comment").value.trim(),
+      }),
+    });
+    document.getElementById("rv-comment").value = "";
+    Toast.show("Cảm ơn bạn đã đánh giá sản phẩm!", "success");
+    loadProductReviews(productId);
+  } catch (err) {
+    Toast.show(err.message, "error");
+  }
 }

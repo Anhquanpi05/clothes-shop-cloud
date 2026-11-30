@@ -62,7 +62,7 @@ async function renderOrders() {
     return;
   }
 
-  const statusMap = { confirmed: "Đã Xác Nhận", shipping: "Đang Giao", delivered: "Đã Giao" };
+  const statusMap = { confirmed: "Đã Xác Nhận", shipping: "Đang Giao", delivered: "Đã Giao", cancelled: "Đã Hủy" };
   container.innerHTML = orders.map(order => `
     <div class="order-card">
       <div class="order-card__header">
@@ -70,7 +70,7 @@ async function renderOrders() {
           <div class="order-id">#${order.id}</div>
           <div class="order-date">${new Date(order.createdAt).toLocaleDateString("vi-VN", { year:"numeric", month:"long", day:"numeric", hour:"2-digit", minute:"2-digit" })}</div>
         </div>
-        <span class="order-status confirmed">${statusMap[order.status] || order.status}</span>
+        <span class="order-status ${order.status}">${statusMap[order.status] || order.status}</span>
       </div>
       <div class="order-items">
         ${order.items.map(item => `<img class="order-item-thumb" src="${item.image}" alt="${item.name}" title="${item.name}">`).join("")}
@@ -82,7 +82,7 @@ async function renderOrders() {
         </div>
         <div style="display:flex;gap:8px">
           <a href="order-confirm.html?id=${order.id}" class="btn btn-outline btn-sm">Xem Chi Tiết</a>
-          <button class="btn btn-sm" style="border:1px solid var(--gray-200)" onclick="Toast.show('Tính năng mua lại đang phát triển')">Mua Lại</button>
+          ${order.status === "confirmed" ? `<button class="btn btn-sm" style="background:#fee2e2;color:#b91c1c" onclick="cancelMyOrder('${order.id}')">Hủy Đơn</button>` : ""}
         </div>
       </div>
     </div>
@@ -140,6 +140,17 @@ function renderProfileForm(user) {
       <button type="submit" class="btn btn-primary" style="margin-top:8px">Lưu Thay Đổi</button>
     </form>
   `;
+}
+
+async function cancelMyOrder(id) {
+  if (!confirm(`Xác nhận hủy đơn hàng #${id}?`)) return;
+  try {
+    await apiFetch(`/api/orders/${encodeURIComponent(id)}/cancel`, { method: "PATCH" });
+    Toast.show(`Đã hủy đơn #${id} và hoàn lại tồn kho`, "success");
+    renderOrders();
+  } catch (err) {
+    Toast.show(err.message, "error");
+  }
 }
 
 async function saveProfile(e) {
