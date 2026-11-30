@@ -8,6 +8,16 @@ npm install
 npm start
 # Mở http://localhost:3000
 ```
+up src to git
+
+git init
+git add .
+git config --global user.name "Anhquanpi05"
+git config --global user.email "anhquan@example.com"
+git commit -m "Initial commit"
+git branch -M main
+git remote add origin https://github.com/Anhquanpi05/clothes-shop-cloud.git
+git push -u origin main 
 
 ## Tài khoản Demo
 - **Admin:** `admin@uniqlo.vn` / `Admin@123` (truy cập `admin.html`)
