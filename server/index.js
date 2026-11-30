@@ -452,6 +452,22 @@ app.get('/api/orders/my', authenticateToken, async (req, res) => {
   res.json(orders);
 });
 
+app.get('/api/orders/track', async (req, res) => {
+  const orderId = String(req.query.id || '').trim().toUpperCase().replace(/^#/, '');
+  const phone = String(req.query.phone || '').trim();
+  if (!orderId || !phone) {
+    return res.status(400).json({ error: 'Vui lòng nhập đầy đủ mã đơn hàng và số điện thoại.' });
+  }
+  const result = await query(
+    'SELECT * FROM orders WHERE UPPER(id) = $1 AND customer_phone = $2',
+    [orderId, phone]
+  );
+  if (!result.rows[0]) {
+    return res.status(404).json({ error: 'Không tìm thấy đơn hàng khớp với mã đơn và số điện thoại này.' });
+  }
+  res.json(await hydrateOrder(result.rows[0]));
+});
+
 app.get('/api/orders/:id', async (req, res) => {
   const result = await query('SELECT * FROM orders WHERE id = $1', [req.params.id]);
   if (!result.rows[0]) return res.status(404).json({ error: 'Không tìm thấy đơn hàng.' });

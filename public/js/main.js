@@ -285,6 +285,7 @@ function renderNav() {
         <div class="nav-item"><a href="products.html?category=kids">Trẻ Em</a></div>
         <div class="nav-item"><a href="products.html?sale=true" style="color:var(--red)">GIẢM GIÁ</a></div>
         <div class="nav-item"><a href="products.html?category=heattech">GIỮ NHIỆT</a></div>
+        <div class="nav-item"><a href="track-order.html">Tra Cứu Đơn</a></div>
       </nav>
       <form class="nav-search" onsubmit="event.preventDefault(); const q=this.querySelector('input').value.trim(); if(q) window.location.href='products.html?q='+encodeURIComponent(q)">
         <input type="text" placeholder="Tìm kiếm sản phẩm...">
@@ -328,6 +329,7 @@ function renderFooter() {
         <li><a href="products.html?category=heattech">Giữ Nhiệt</a></li>
       </ul></div>
       <div class="footer-col"><h4>Hỗ Trợ</h4><ul>
+        <li><a href="track-order.html">Tra Cứu Đơn Hàng</a></li>
         <li><a href="support.html?tab=huong-dan">Hướng Dẫn Mua Hàng</a></li>
         <li><a href="support.html?tab=doi-tra">Chính Sách Đổi Trả</a></li>
         <li><a href="support.html?tab=van-chuyen">Vận Chuyển & Giao Hàng</a></li>

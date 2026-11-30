@@ -212,6 +212,7 @@ erDiagram
 | `PUT` | `/api/auth/password` | Đã đăng nhập | Đổi mật khẩu tài khoản (xác thực mật khẩu cũ) |
 | `POST` | `/api/orders` | Công khai / Đã ĐN | Tạo đơn hàng mới, kiểm tra và trừ tồn kho |
 | `GET` | `/api/orders/my` | Đã đăng nhập | Lấy lịch sử đơn hàng của cá nhân |
+| `GET` | `/api/orders/track` | Công khai | Tra cứu trạng thái đơn hàng bằng Mã đơn (`id`) + SĐT (`phone`) |
 | `GET` | `/api/orders/:id` | Công khai | Tra cứu chi tiết đơn hàng theo mã `UQ...` |
 | `GET` | `/api/admin/stats` | `admin` / `super_admin` | Thống kê doanh thu, tổng đơn, tổng sản phẩm, tổng khách hàng |
 | `GET` | `/api/admin/orders` | `admin` / `super_admin` | Lấy toàn bộ đơn hàng trong hệ thống |

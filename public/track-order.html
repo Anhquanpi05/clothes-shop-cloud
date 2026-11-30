@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tra Cứu Đơn Hàng — UNIQLO Vietnam</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .track-wrap { max-width: 720px; margin: 0 auto; padding: 48px 20px 72px; }
+    .track-box { background: #fff; border: 1px solid var(--gray-200); padding: 28px; margin-bottom: 24px; }
+    .track-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; margin-top: 16px; }
+    .track-form input { padding: 10px 12px; border: 1px solid var(--gray-300); font-size: 14px; }
+    .track-badge { display: inline-block; padding: 4px 12px; font-size: 12px; font-weight: 700; border-radius: 999px; }
+    .st-confirmed { background: #dbeafe; color: #1e40af; }
+    .st-shipping { background: #ede9fe; color: #5b21b6; }
+    .st-delivered { background: #dcfce7; color: #166534; }
+    .st-cancelled { background: #fee2e2; color: #991b1b; }
+    @media (max-width: 640px) { .track-form { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div id="nav-root"></div>
+
+<div class="track-wrap">
+  <div class="track-box">
+    <h1 style="font-size:22px;font-weight:800;margin-bottom:6px">Tra Cứu Đơn Hàng</h1>
+    <p style="font-size:13px;color:var(--gray-600)">Nhập mã đơn hàng (VD: UQ1795915869725) và số điện thoại đặt hàng để kiểm tra trạng thái.</p>
+    <form class="track-form" onsubmit="trackOrder(event)">
+      <input id="tk-id" required placeholder="Mã đơn hàng (UQ...)">
+      <input id="tk-phone" required placeholder="Số điện thoại đặt hàng">
+      <button type="submit" class="btn btn-primary">Kiểm Tra</button>
+    </form>
+  </div>
+
+  <div id="track-result"></div>
+</div>
+
+<div id="footer-root"></div>
+<script src="data/products.js"></script>
+<script src="js/main.js"></script>
+<script>
+const STATUS_MAP = {
+  confirmed: { label: "Đã Xác Nhận", cls: "st-confirmed" },
+  shipping:  { label: "Đang Giao Hàng", cls: "st-shipping" },
+  delivered: { label: "Đã Giao Thành Công", cls: "st-delivered" },
+  cancelled: { label: "Đã Hủy", cls: "st-cancelled" },
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("nav-root").innerHTML = renderNav();
+  document.getElementById("footer-root").innerHTML = renderFooter();
+  Cart.updateBadge();
+  initMegaMenu();
+  initSearchBar();
+});
+
+async function trackOrder(e) {
+  e.preventDefault();
+  const id = document.getElementById("tk-id").value.trim();
+  const phone = document.getElementById("tk-phone").value.trim();
+  const out = document.getElementById("track-result");
+  out.innerHTML = `<p style="text-align:center;color:var(--gray-600)">Đang tra cứu...</p>`;
+  try {
+    const o = await apiFetch(`/api/orders/track?id=${encodeURIComponent(id)}&phone=${encodeURIComponent(phone)}`);
+    const st = STATUS_MAP[o.status] || { label: o.status, cls: "st-confirmed" };
+    out.innerHTML = `
+      <div class="track-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px">
+          <div>
+            <div style="font-size:12px;color:var(--gray-600)">MÃ ĐƠN HÀNG</div>
+            <div style="font-size:20px;font-weight:800;color:var(--red)">#${o.id}</div>
+          </div>
+          <span class="track-badge ${st.cls}">${st.label}</span>
+        </div>
+        <div style="border-top:1px solid var(--gray-200);padding-top:14px;margin-bottom:14px">
+          ${o.items.map(it => `
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+              <img src="${it.image}" alt="${it.name}" style="width:48px;height:60px;object-fit:cover">
+              <div style="flex:1">
+                <div style="font-size:13px;font-weight:600">${it.name}</div>
+                <div style="font-size:12px;color:var(--gray-600)">Size: ${it.size} × ${it.qty}</div>
+              </div>
+              <div style="font-weight:700;font-size:13px">${fmt(it.price * it.qty)}</div>
+            </div>
+          `).join("")}
+        </div>
+        <div style="background:var(--gray-100);padding:14px;font-size:13px;line-height:1.7">
+          <strong>Người nhận:</strong> ${o.shippingInfo.name} · ${o.shippingInfo.phone}<br>
+          <strong>Địa chỉ:</strong> ${o.shippingInfo.address}${o.shippingInfo.district ? ', ' + o.shippingInfo.district : ''}${o.shippingInfo.city ? ', ' + o.shippingInfo.city : ''}<br>
+          ${o.voucherCode ? `<strong>Voucher (${o.voucherCode}):</strong> -${fmt(o.discountAmount)}<br>` : ""}
+          <strong>Tổng thanh toán:</strong> <span style="color:var(--red);font-weight:800;font-size:16px">${fmt(o.total)}</span> (${o.payment.toUpperCase()})
+        </div>
+      </div>
+    `;
+  } catch (err) {
+    out.innerHTML = `<div class="track-box" style="color:var(--red);text-align:center">${err.message}</div>`;
+  }
+}
+</script>
+</body>
+</html>
