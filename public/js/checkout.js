@@ -17,7 +17,39 @@ document.addEventListener("DOMContentLoaded", () => {
   renderCheckoutSummary();
   initPaymentToggle();
   initShippingToggle();
+  initVietnamAddress();
 });
+
+async function initVietnamAddress() {
+  const cityEl = document.getElementById("city");
+  const distEl = document.getElementById("district");
+  if (!cityEl || !distEl) return;
+
+  const fallback = [
+    { name: "Thành phố Hà Nội", districts: [{ name: "Quận Ba Đình" }, { name: "Quận Hoàn Kiếm" }, { name: "Quận Cầu Giấy" }, { name: "Quận Đống Đa" }, { name: "Quận Hai Bà Trưng" }, { name: "Quận Thanh Xuân" }, { name: "Quận Nam Từ Liêm" }] },
+    { name: "Thành phố Hồ Chí Minh", districts: [{ name: "Quận 1" }, { name: "Quận 3" }, { name: "Quận 7" }, { name: "Quận Bình Thạnh" }, { name: "Thành phố Thủ Đức" }, { name: "Quận Tân Bình" }] },
+    { name: "Thành phố Đà Nẵng", districts: [{ name: "Quận Hải Châu" }, { name: "Quận Thanh Khê" }, { name: "Quận Sơn Trà" }, { name: "Quận Ngũ Hành Sơn" }] },
+  ];
+
+  let provinces = fallback;
+  try {
+    const res = await fetch("https://provinces.open-api.vn/api/?depth=2");
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data) && data.length > 0) provinces = data;
+    }
+  } catch {}
+
+  cityEl.innerHTML = `<option value="">Chọn tỉnh/thành...</option>` +
+    provinces.map(p => `<option value="${p.name}">${p.name}</option>`).join("");
+
+  cityEl.addEventListener("change", () => {
+    const selected = provinces.find(p => p.name === cityEl.value);
+    const districts = selected?.districts || [];
+    distEl.innerHTML = `<option value="">Chọn quận/huyện...</option>` +
+      districts.map(d => `<option value="${d.name}">${d.name}</option>`).join("");
+  });
+}
 
 function renderCheckoutSummary() {
   const items = Cart.get();
