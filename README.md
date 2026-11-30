@@ -15,6 +15,9 @@ git commit -m "Initial commit"
 git branch -M main
 git remote add origin https://github.com/Anhquanpi05/clothes-shop-cloud.git
 git push -u origin main
+# đồng bộ git lần 2
+git pull origin main --rebase
+git push -u origin main
 # Mở http://localhost:300
 ```
 
