@@ -79,6 +79,24 @@
     </div>
   </div>
 
+  <div class="admin-section">
+    <h2>Khách Hàng Đăng Ký Nhận Ưu Đãi & Cấp Voucher</h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Email Khách Hàng</th>
+            <th>Mã Voucher</th>
+            <th>Giảm Giá (%)</th>
+            <th>Thao Tác</th>
+          </tr>
+        </thead>
+        <tbody id="subscribers-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
   <div class="admin-section" id="subadmin-section" style="display:none">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
       <h2 style="margin-bottom:0;border:none;padding:0">Quản Lý Tài Khoản Admin (Chỉ Admin Gốc)</h2>
@@ -209,10 +227,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 async function loadDashboard(isSuperAdmin = false) {
-  const [stats, orders, prods] = await Promise.all([
+  const [stats, orders, prods, subscribers] = await Promise.all([
     apiFetch("/api/admin/stats"),
     apiFetch("/api/admin/orders"),
     apiFetch("/api/products"),
+    apiFetch("/api/admin/subscribers"),
   ]);
   allProducts = prods;
 
@@ -252,6 +271,18 @@ async function loadDashboard(isSuperAdmin = false) {
       </td>
     </tr>
   `).join("");
+
+  document.getElementById("subscribers-tbody").innerHTML = subscribers.length ? subscribers.map(s => `
+    <tr>
+      <td>#${s.id}</td>
+      <td><strong>${s.email}</strong></td>
+      <td>${s.voucher_code ? `<span style="background:#dcfce7;color:#166534;padding:3px 8px;font-weight:700">${s.voucher_code}</span>` : '<span style="color:var(--gray-400)">Chưa cấp</span>'}</td>
+      <td>${s.discount_percent ? s.discount_percent + '%' : '-'}</td>
+      <td>
+        <button class="btn btn-outline btn-sm" onclick="grantVoucher(${s.id}, '${s.email}')">Cấp Voucher</button>
+      </td>
+    </tr>
+  `).join("") : `<tr><td colspan="5" style="text-align:center;color:var(--gray-400)">Chưa có khách hàng đăng ký nhận ưu đãi.</td></tr>`;
 
   if (isSuperAdmin) {
     document.getElementById("subadmin-section").style.display = "block";
@@ -379,6 +410,23 @@ async function delSubAdmin(id) {
   await apiFetch(`/api/admin/admins/${id}`, { method: "DELETE" });
   Toast.show("Đã xóa tài khoản Admin", "success");
   loadDashboard(true);
+}
+
+async function grantVoucher(id, email) {
+  const code = prompt(`Nhập mã Voucher cấp cho ${email}:`, "UUDAI15");
+  if (!code) return;
+  const percent = prompt("Nhập phần trăm giảm giá (1 - 100):", "15");
+  if (!percent) return;
+  try {
+    await apiFetch(`/api/admin/subscribers/${id}/voucher`, {
+      method: "POST",
+      body: JSON.stringify({ voucher_code: code, discount_percent: Number(percent) }),
+    });
+    Toast.show(`Đã cấp voucher ${code.toUpperCase()} (-${percent}%) cho ${email}`, "success");
+    loadDashboard(Auth.get()?.role === 'super_admin');
+  } catch (err) {
+    Toast.show(err.message, "error");
+  }
 }
 </script>
 </body>

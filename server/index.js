@@ -459,6 +459,48 @@ app.delete('/api/admin/admins/:id', authenticateToken, requireSuperAdmin, async 
   res.json({ success: true });
 });
 
+// ==================== SUBSCRIBERS & VOUCHER SERVICE ====================
+app.post('/api/subscribers', async (req, res) => {
+  try {
+    const email = String(req.body.email || '').trim().toLowerCase();
+    if (!email || !email.includes('@')) {
+      return res.status(400).json({ error: 'Vui lòng nhập email hợp lệ.' });
+    }
+    const existing = await query('SELECT id FROM subscribers WHERE email = $1', [email]);
+    if (existing.rows.length > 0) {
+      return res.json({ message: 'Email này đã đăng ký nhận ưu đãi trước đó.' });
+    }
+    await query('INSERT INTO subscribers (email) VALUES ($1)', [email]);
+    res.status(201).json({ message: 'Đã đăng ký nhận ưu đãi thành công!' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/admin/subscribers', authenticateToken, requireAdmin, async (_req, res) => {
+  const result = await query('SELECT * FROM subscribers ORDER BY id DESC');
+  res.json(result.rows);
+});
+
+app.post('/api/admin/subscribers/:id/voucher', authenticateToken, requireAdmin, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const voucherCode = String(req.body.voucher_code || '').trim().toUpperCase();
+    const discountPercent = Math.min(100, Math.max(1, Number(req.body.discount_percent || 0)));
+    if (!voucherCode || !discountPercent) {
+      return res.status(400).json({ error: 'Vui lòng nhập mã voucher và % giảm giá (1-100).' });
+    }
+    const result = await query(
+      'UPDATE subscribers SET voucher_code = $1, discount_percent = $2 WHERE id = $3 RETURNING *',
+      [voucherCode, discountPercent, id]
+    );
+    if (!result.rows[0]) return res.status(404).json({ error: 'Không tìm thấy khách hàng.' });
+    res.json(result.rows[0]);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Serve clothes-shop static frontend
 const publicDir = path.join(__dirname, '..', 'public');
 app.use(express.static(publicDir));

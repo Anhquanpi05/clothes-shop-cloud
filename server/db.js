@@ -108,6 +108,14 @@ async function initDb() {
       qty INTEGER NOT NULL,
       price INTEGER NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS subscribers (
+      id SERIAL PRIMARY KEY,
+      email VARCHAR(150) UNIQUE NOT NULL,
+      voucher_code VARCHAR(50) DEFAULT '',
+      discount_percent INTEGER NOT NULL DEFAULT 0,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
   `;
 
   const schemaSqlite = `
@@ -171,6 +179,14 @@ async function initDb() {
       size TEXT NOT NULL,
       qty INTEGER NOT NULL,
       price INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS subscribers (
+      id SERIAL PRIMARY KEY,
+      email VARCHAR(150) UNIQUE NOT NULL,
+      voucher_code VARCHAR(50) DEFAULT '',
+      discount_percent INTEGER NOT NULL DEFAULT 0,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
   `;
 

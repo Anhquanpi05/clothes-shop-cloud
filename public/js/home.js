@@ -124,10 +124,19 @@ function initHeroSwiper() {
 }
 
 function initNewsletter() {
-  document.getElementById("newsletter-form").addEventListener("submit", e => {
+  document.getElementById("newsletter-form").addEventListener("submit", async e => {
     e.preventDefault();
-    const email = e.target.querySelector("input").value;
-    Toast.show(`Đã đăng ký thành công: ${email}`, "success");
-    e.target.reset();
+    const input = e.target.querySelector("input");
+    const email = input.value.trim();
+    try {
+      const data = await apiFetch("/api/subscribers", {
+        method: "POST",
+        body: JSON.stringify({ email }),
+      });
+      Toast.show(data.message || `Đã đăng ký thành công: ${email}`, "success");
+      e.target.reset();
+    } catch (err) {
+      Toast.show(err.message, "error");
+    }
   });
 }
