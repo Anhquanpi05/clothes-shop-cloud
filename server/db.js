@@ -95,6 +95,7 @@ async function initDb() {
       voucher_code VARCHAR(50) DEFAULT '',
       discount_amount INTEGER NOT NULL DEFAULT 0,
       total INTEGER NOT NULL,
+      payment_status VARCHAR(30) NOT NULL DEFAULT 'unpaid',
       status VARCHAR(30) NOT NULL DEFAULT 'confirmed',
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
@@ -189,6 +190,7 @@ async function initDb() {
       voucher_code TEXT DEFAULT '',
       discount_amount INTEGER NOT NULL DEFAULT 0,
       total INTEGER NOT NULL,
+      payment_status TEXT NOT NULL DEFAULT 'unpaid',
       status TEXT NOT NULL DEFAULT 'confirmed',
       created_at TEXT DEFAULT CURRENT_TIMESTAMP
     );
@@ -238,6 +240,7 @@ async function initDb() {
     await pgPool.query(schemaPg);
     await pgPool.query("ALTER TABLE orders ADD COLUMN IF NOT EXISTS voucher_code VARCHAR(50) DEFAULT ''");
     await pgPool.query("ALTER TABLE orders ADD COLUMN IF NOT EXISTS discount_amount INTEGER NOT NULL DEFAULT 0");
+    await pgPool.query("ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_status VARCHAR(30) NOT NULL DEFAULT 'unpaid'");
   } else {
     sqliteDb.exec(schemaSqlite);
     const cols = sqliteDb.prepare('PRAGMA table_info(orders)').all().map((c) => c.name);
@@ -246,6 +249,9 @@ async function initDb() {
     }
     if (!cols.includes('discount_amount')) {
       sqliteDb.exec('ALTER TABLE orders ADD COLUMN discount_amount INTEGER NOT NULL DEFAULT 0');
+    }
+    if (!cols.includes('payment_status')) {
+      sqliteDb.exec("ALTER TABLE orders ADD COLUMN payment_status TEXT NOT NULL DEFAULT 'unpaid'");
     }
   }
 

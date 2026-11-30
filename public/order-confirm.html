@@ -73,10 +73,28 @@ document.addEventListener("DOMContentLoaded", async () => {
       </p>
     </div>
 
-    <div style="display:flex;justify-content:space-between;padding:16px;background:var(--black);color:#fff;margin-bottom:32px">
+    <div style="display:flex;justify-content:space-between;padding:16px;background:var(--black);color:#fff;margin-bottom:24px">
       <span style="font-weight:600">TỔNG CỘNG</span>
       <span style="font-size:20px;font-weight:800;color:#ff6b6b">${fmt(order.total)}</span>
     </div>
+
+    ${order.payment !== 'cod' ? `
+      <div style="border:2px solid #1a3a5c;padding:24px;margin-bottom:28px;background:#f8fafc;text-align:center">
+        <h3 style="font-size:16px;font-weight:800;color:#1a3a5c;margin-bottom:8px">QUÉT MÃ VIETQR ĐỂ THANH TOÁN</h3>
+        <p style="font-size:13px;color:var(--gray-600);margin-bottom:14px">Mở app ngân hàng quét mã bên dưới (tự động điền số tiền và nội dung <strong>${order.id}</strong>)</p>
+        <img src="https://img.vietqr.io/image/MB-91111127122005-compact2.png?amount=${order.total}&addInfo=${encodeURIComponent(order.id)}&accountName=NGUYEN%20ANH%20QUAN" alt="VietQR MB Bank" style="max-width:260px;width:100%;margin:0 auto 14px;border:1px solid #e2e8f0;background:#fff;padding:8px">
+        <div style="font-size:13px;line-height:1.8;text-align:left;max-width:340px;margin:0 auto 14px">
+          <div><strong>Ngân hàng:</strong> MB Bank</div>
+          <div><strong>Số tài khoản:</strong> 91111127122005</div>
+          <div><strong>Chủ tài khoản:</strong> NGUYEN ANH QUAN</div>
+          <div><strong>Số tiền:</strong> <span style="color:var(--red);font-weight:700">${fmt(order.total)}</span></div>
+          <div><strong>Nội dung CK:</strong> <span style="font-family:monospace;font-weight:700">${order.id}</span></div>
+        </div>
+        <div id="pay-status-box" style="padding:10px 14px;font-size:13px;font-weight:700;background:${order.paymentStatus==='paid'?'#dcfce7':'#fef3c7'};color:${order.paymentStatus==='paid'?'#166534':'#92400e'}">
+          ${order.paymentStatus === 'paid' ? '✓ Đã thanh toán thành công!' : '⏳ Chờ thanh toán chuyển khoản...'}
+        </div>
+      </div>
+    ` : ''}
 
     <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
       <a href="account.html" class="btn btn-outline">Xem Đơn Hàng</a>
@@ -84,6 +102,24 @@ document.addEventListener("DOMContentLoaded", async () => {
       <a href="index.html" class="btn btn-outline">Về Trang Chủ</a>
     </div>
   `;
+
+  if (order.payment !== 'cod' && order.paymentStatus !== 'paid') {
+    const timer = setInterval(async () => {
+      try {
+        const res = await apiFetch(`/api/orders/${encodeURIComponent(order.id)}/check-payment`);
+        if (res.paid) {
+          clearInterval(timer);
+          const box = document.getElementById('pay-status-box');
+          if (box) {
+            box.style.background = '#dcfce7';
+            box.style.color = '#166534';
+            box.textContent = '✓ Đã thanh toán thành công!';
+          }
+          Toast.show('Đã nhận được thanh toán chuyển khoản!', 'success');
+        }
+      } catch {}
+    }, 5000);
+  }
 });
 </script>
 </body>

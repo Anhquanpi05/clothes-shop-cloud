@@ -307,6 +307,7 @@ async function hydrateOrder(o) {
     voucherCode: o.voucher_code || '',
     discountAmount: Number(o.discount_amount || 0),
     total: Number(o.total),
+    paymentStatus: o.payment_status || 'unpaid',
     status: o.status,
     payment: o.payment_method,
     shippingMethod: o.shipping_method,
@@ -472,6 +473,40 @@ app.get('/api/orders/:id', async (req, res) => {
   const result = await query('SELECT * FROM orders WHERE id = $1', [req.params.id]);
   if (!result.rows[0]) return res.status(404).json({ error: 'Không tìm thấy đơn hàng.' });
   res.json(await hydrateOrder(result.rows[0]));
+});
+
+app.get('/api/orders/:id/check-payment', async (req, res) => {
+  try {
+    const result = await query('SELECT * FROM orders WHERE id = $1', [req.params.id]);
+    const order = result.rows[0];
+    if (!order) return res.status(404).json({ error: 'Không tìm thấy đơn hàng.' });
+    if (order.payment_status === 'paid') {
+      return res.json({ paid: true, paymentStatus: 'paid' });
+    }
+
+    const apiUrl = process.env.SIEUTHICODE_API_URL || '';
+    if (!apiUrl) {
+      return res.json({ paid: false, paymentStatus: 'unpaid', configured: false });
+    }
+
+    const resp = await fetch(apiUrl);
+    const json = await resp.json().catch(() => ({}));
+    const list = json.transactions || json.TranList || json.data || [];
+    const targetCode = String(order.id).toUpperCase();
+    const matched = Array.isArray(list) && list.some((tx) => {
+      const desc = String(tx.description || tx.addDescription || tx.memo || tx.content || '').toUpperCase();
+      const amt = Number(tx.creditAmount || tx.amount || tx.money || 0);
+      return desc.includes(targetCode) && amt >= Number(order.total);
+    });
+
+    if (matched) {
+      await query("UPDATE orders SET payment_status = 'paid' WHERE id = $1", [order.id]);
+      return res.json({ paid: true, paymentStatus: 'paid' });
+    }
+    return res.json({ paid: false, paymentStatus: 'unpaid', configured: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 // ==================== ADMIN SERVICE ====================
