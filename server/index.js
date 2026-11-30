@@ -449,8 +449,37 @@ app.patch('/api/orders/:id/cancel', authenticateToken, async (req, res) => {
   }
 });
 
+async function syncPendingBankOrders(orders) {
+  const apiUrl = process.env.SIEUTHICODE_API_URL || '';
+  if (!apiUrl) return;
+  const pending = orders.filter((o) => o.status === 'pending_payment' || o.payment_status !== 'paid');
+  if (!pending.length) return;
+  try {
+    const resp = await fetch(apiUrl);
+    const json = await resp.json().catch(() => ({}));
+    const list = json.transactions || json.TranList || json.data || [];
+    if (!Array.isArray(list) || !list.length) return;
+
+    for (const order of pending) {
+      const targetCode = String(order.id).toUpperCase();
+      const matched = list.some((tx) => {
+        if (tx.type && String(tx.type).toUpperCase() !== 'IN') return false;
+        const desc = String(tx.description || tx.addDescription || tx.memo || tx.content || '').toUpperCase();
+        const amt = Number(tx.creditAmount || tx.amount || tx.money || 0);
+        return desc.includes(targetCode) && amt >= Number(order.total);
+      });
+      if (matched) {
+        await query("UPDATE orders SET payment_status = 'paid', status = 'confirmed' WHERE id = $1", [order.id]);
+        order.payment_status = 'paid';
+        order.status = 'confirmed';
+      }
+    }
+  } catch {}
+}
+
 app.get('/api/orders/my', authenticateToken, async (req, res) => {
   const result = await query('SELECT * FROM orders WHERE user_id = $1 ORDER BY created_at DESC', [req.user.id]);
+  await syncPendingBankOrders(result.rows);
   const orders = await Promise.all(result.rows.map(hydrateOrder));
   res.json(orders);
 });
@@ -468,6 +497,7 @@ app.get('/api/orders/track', async (req, res) => {
   if (!result.rows[0]) {
     return res.status(404).json({ error: 'Không tìm thấy đơn hàng khớp với mã đơn và số điện thoại này.' });
   }
+  await syncPendingBankOrders(result.rows);
   res.json(await hydrateOrder(result.rows[0]));
 });
 
@@ -528,6 +558,7 @@ app.get('/api/admin/stats', authenticateToken, requireAdmin, async (_req, res) =
 
 app.get('/api/admin/orders', authenticateToken, requireAdmin, async (_req, res) => {
   const result = await query('SELECT * FROM orders ORDER BY created_at DESC');
+  await syncPendingBankOrders(result.rows);
   const orders = await Promise.all(result.rows.map(hydrateOrder));
   res.json(orders);
 });
