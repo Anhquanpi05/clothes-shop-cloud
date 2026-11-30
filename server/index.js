@@ -496,6 +496,7 @@ app.get('/api/orders/:id/check-payment', async (req, res) => {
     const list = json.transactions || json.TranList || json.data || [];
     const targetCode = String(order.id).toUpperCase();
     const matched = Array.isArray(list) && list.some((tx) => {
+      if (tx.type && String(tx.type).toUpperCase() !== 'IN') return false;
       const desc = String(tx.description || tx.addDescription || tx.memo || tx.content || '').toUpperCase();
       const amt = Number(tx.creditAmount || tx.amount || tx.money || 0);
       return desc.includes(targetCode) && amt >= Number(order.total);
