@@ -297,7 +297,7 @@ async function loadDashboard(isSuperAdmin = false) {
     <div class="stat-card"><span>Khách Hàng</span><strong>${stats.totalCustomers}</strong></div>
   `;
 
-  const statusLabels = { confirmed: "Đã xác nhận", shipping: "Đang giao", delivered: "Đã giao", cancelled: "Đã hủy" };
+  const statusLabels = { pending_payment: "Chờ thanh toán", confirmed: "Đã xác nhận", shipping: "Đang giao", delivered: "Đã giao", cancelled: "Đã hủy" };
   const maxRev = Math.max(1, ...analytics.statusBreakdown.map(s => s.revenue));
   document.getElementById("chart-status").innerHTML = analytics.statusBreakdown.length
     ? analytics.statusBreakdown.map(s => `

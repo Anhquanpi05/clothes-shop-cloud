@@ -385,10 +385,11 @@ app.post('/api/orders', optionalAuth, async (req, res) => {
 
     const total = Math.max(0, subtotal - discountAmount) + Number(shipping || 0);
     const orderId = 'UQ' + Date.now();
+    const initialStatus = payment === 'cod' ? 'confirmed' : 'pending_payment';
 
     await query(
       `INSERT INTO orders (id, user_id, customer_email, customer_name, customer_phone, address, district, city, note, payment_method, shipping_method, subtotal, shipping_fee, voucher_code, discount_amount, total, status)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, 'confirmed')`,
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)`,
       [
         orderId,
         req.user ? req.user.id : null,
@@ -406,6 +407,7 @@ app.post('/api/orders', optionalAuth, async (req, res) => {
         appliedCode,
         discountAmount,
         total,
+        initialStatus,
       ]
     );
 
@@ -430,8 +432,8 @@ app.patch('/api/orders/:id/cancel', authenticateToken, async (req, res) => {
     const orderRes = await query('SELECT * FROM orders WHERE id = $1 AND user_id = $2', [req.params.id, req.user.id]);
     const order = orderRes.rows[0];
     if (!order) return res.status(404).json({ error: 'Không tìm thấy đơn hàng của bạn.' });
-    if (order.status !== 'confirmed') {
-      return res.status(400).json({ error: 'Chỉ có thể hủy đơn hàng ở trạng thái Đã xác nhận.' });
+    if (!['confirmed', 'pending_payment'].includes(order.status)) {
+      return res.status(400).json({ error: 'Chỉ có thể hủy đơn hàng ở trạng thái Chờ thanh toán hoặc Đã xác nhận.' });
     }
     await query("UPDATE orders SET status = 'cancelled' WHERE id = $1", [order.id]);
     const itemsRes = await query('SELECT product_id, qty FROM order_items WHERE order_id = $1', [order.id]);
@@ -500,8 +502,8 @@ app.get('/api/orders/:id/check-payment', async (req, res) => {
     });
 
     if (matched) {
-      await query("UPDATE orders SET payment_status = 'paid' WHERE id = $1", [order.id]);
-      return res.json({ paid: true, paymentStatus: 'paid' });
+      await query("UPDATE orders SET payment_status = 'paid', status = 'confirmed' WHERE id = $1", [order.id]);
+      return res.json({ paid: true, paymentStatus: 'paid', status: 'confirmed' });
     }
     return res.json({ paid: false, paymentStatus: 'unpaid', configured: true });
   } catch (err) {
@@ -530,7 +532,7 @@ app.get('/api/admin/orders', authenticateToken, requireAdmin, async (_req, res) 
 });
 
 app.patch('/api/admin/orders/:id/status', authenticateToken, requireAdmin, async (req, res) => {
-  const allowed = ['confirmed', 'shipping', 'delivered', 'cancelled'];
+  const allowed = ['pending_payment', 'confirmed', 'shipping', 'delivered', 'cancelled'];
   const { status } = req.body;
   if (!allowed.includes(status)) return res.status(400).json({ error: 'Trạng thái không hợp lệ.' });
   const result = await query('UPDATE orders SET status = $1 WHERE id = $2 RETURNING *', [status, req.params.id]);

@@ -62,7 +62,7 @@ async function renderOrders() {
     return;
   }
 
-  const statusMap = { confirmed: "Đã Xác Nhận", shipping: "Đang Giao", delivered: "Đã Giao", cancelled: "Đã Hủy" };
+  const statusMap = { pending_payment: "Chờ Thanh Toán", confirmed: "Đã Xác Nhận", shipping: "Đang Giao", delivered: "Đã Giao", cancelled: "Đã Hủy" };
   container.innerHTML = orders.map(order => `
     <div class="order-card">
       <div class="order-card__header">
@@ -70,7 +70,7 @@ async function renderOrders() {
           <div class="order-id">#${order.id}</div>
           <div class="order-date">${new Date(order.createdAt).toLocaleDateString("vi-VN", { year:"numeric", month:"long", day:"numeric", hour:"2-digit", minute:"2-digit" })}</div>
         </div>
-        <span class="order-status ${order.status}">${statusMap[order.status] || order.status}</span>
+        <span class="order-status ${order.status}" style="${order.status==='pending_payment'?'background:#fef3c7;color:#92400e':''}">${statusMap[order.status] || order.status}</span>
       </div>
       <div class="order-items">
         ${order.items.map(item => `<img class="order-item-thumb" src="${item.image}" alt="${item.name}" title="${item.name}">`).join("")}
@@ -81,8 +81,9 @@ async function renderOrders() {
           <div class="order-total-price">${fmt(order.total)}</div>
         </div>
         <div style="display:flex;gap:8px">
+          ${order.status === "pending_payment" ? `<a href="order-confirm.html?id=${order.id}" class="btn btn-primary btn-sm">Thanh Toán QR</a>` : ""}
           <a href="order-confirm.html?id=${order.id}" class="btn btn-outline btn-sm">Xem Chi Tiết</a>
-          ${order.status === "confirmed" ? `<button class="btn btn-sm" style="background:#fee2e2;color:#b91c1c" onclick="cancelMyOrder('${order.id}')">Hủy Đơn</button>` : ""}
+          ${["confirmed", "pending_payment"].includes(order.status) ? `<button class="btn btn-sm" style="background:#fee2e2;color:#b91c1c" onclick="cancelMyOrder('${order.id}')">Hủy Đơn</button>` : ""}
         </div>
       </div>
     </div>
