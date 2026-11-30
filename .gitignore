@@ -4,3 +4,5 @@ client/dist/
 data/
 .env
 *.log
+*.rar
+~$*
