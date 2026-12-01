@@ -19,6 +19,7 @@ git push -u origin main
 git pull origin main --rebase
 git push -u origin main
 # Mở http://localhost:300
+SIEUTHICODE_API_URL
 https://api.sieuthicode.net/historyapimbbankv2/token?
 ```
 
